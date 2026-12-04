@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>CUBO-MATH — Núcleo de Aprendizado</title>
+<title>MARCENARIA 3D — Montagem por Encaixe em 90°</title>
 <style>
   :root {
-    --bot-color: #00f0ff;
-    --line-color: #1f3b4d;
-    --text-color: #e6fbff;
-    --bg-color: #000000;
+    --accent: #00e5ff;
+    --line: #223542;
+    --text: #eef8ff;
+    --muted: #8fa9bd;
+    --panel: #07090c;
+    --panel-2: #0d1117;
+    --ok: #00e676;
+    --warn: #ffb300;
+    --err: #ff5252;
   }
 
   * {
@@ -22,736 +27,535 @@
     padding: 0;
     width: 100%;
     min-height: 100%;
-    background-color: #000000;
-    color: var(--text-color);
+    background: #000000;
+    color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow-x: hidden;
     overflow-y: auto;
   }
 
-  .app-shell {
+  .app {
     width: 100%;
-    max-width: 820px;
+    max-width: 920px;
     margin: 0 auto;
-    padding: 10px 12px 32px 12px;
+    padding: 10px 12px 40px 12px;
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
 
-  /* Barra Superior */
-  .top-bar {
+  /* Cabeçalho */
+  .topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     padding: 10px 12px;
-    border: 1.5px solid var(--line-color);
+    background: var(--panel);
+    border: 1.5px solid var(--line);
     border-radius: 14px;
-    background: #050505;
   }
 
-  .brand-area {
+  .brand {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .brand-dot {
-    width: 12px;
-    height: 12px;
+  .brand-cube {
+    width: 14px;
+    height: 14px;
     border-radius: 4px;
-    background: var(--bot-color);
-    box-shadow: 0 0 10px var(--bot-color);
-    flex-shrink: 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
   }
 
-  .brand-title {
+  .brand h1 {
+    margin: 0;
+    font-size: 0.96rem;
     font-weight: 800;
-    font-size: 0.98rem;
-    letter-spacing: 0.5px;
-    color: var(--text-color);
+    letter-spacing: 0.4px;
   }
 
-  .top-actions {
+  .brand small {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .top-btns {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
   }
 
-  .icon-btn {
-    background: #0b0b0b;
-    color: var(--text-color);
-    border: 1.5px solid var(--line-color);
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1.5px solid var(--line);
     border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 0.8rem;
+    padding: 7px 10px;
+    font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    transition: transform 0.12s ease, border-color 0.15s ease;
+    gap: 5px;
+    transition: transform 0.1s ease, border-color 0.15s ease;
   }
 
-  .icon-btn:active {
-    transform: scale(0.96);
+  .btn:active {
+    transform: scale(0.97);
   }
 
-  .icon-btn.active {
-    border-color: var(--bot-color);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--bot-color) 35%, transparent);
+  .btn.active, .btn.primary {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, #000000);
   }
 
-  /* Seletor de Dificuldade */
-  .difficulty-bar {
+  .btn.danger {
+    border-color: rgba(255, 82, 82, 0.55);
+    color: #ff9e9e;
+  }
+
+  /* Palco 3D */
+  .stage-card {
+    background: #000000;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mode-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .cam-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    min-height: 250px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #000000;
+    touch-action: none;
+  }
+
+  #view3d {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+
+  #view3d:active {
+    cursor: grabbing;
+  }
+
+  .hud-badge {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .hud-metrics {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    background: rgba(0, 0, 0, 0.78);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.7rem;
+    color: var(--text);
+    text-align: right;
+    pointer-events: none;
+  }
+
+  /* Formulário Criar / Editar Peça */
+  .editor-card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
 
-  .diff-btn {
-    background: #070707;
-    color: var(--text-color);
-    border: 1.5px solid var(--line-color);
-    border-radius: 12px;
-    padding: 8px 6px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.15s ease;
-  }
-
-  .diff-btn small {
-    display: block;
-    font-size: 0.68rem;
-    font-weight: 500;
-    opacity: 0.8;
-    margin-top: 2px;
-  }
-
-  .diff-btn.selected {
-    border-color: var(--bot-color);
-    background: color-mix(in srgb, var(--bot-color) 14%, #000000);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--bot-color) 25%, transparent);
-  }
-
-  /* Trilha Sequencial */
-  .track-card {
-    border: 1.5px solid var(--line-color);
-    border-radius: 14px;
-    padding: 10px 12px;
-    background: #050505;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .track-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .track-nodes {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 4px 2px;
-    scrollbar-width: thin;
-  }
-
-  .node-btn {
-    min-width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    border: 1.5px solid var(--line-color);
-    background: #0a0a0a;
-    color: var(--text-color);
-    font-size: 0.75rem;
-    font-weight: 800;
-    cursor: pointer;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .node-btn.current {
-    border-color: var(--bot-color);
-    box-shadow: 0 0 10px var(--bot-color);
-    transform: scale(1.06);
-  }
-
-  .node-btn.done-ok {
-    background: color-mix(in srgb, var(--bot-color) 24%, #000000);
-    border-color: var(--bot-color);
-  }
-
-  .node-btn.done-err {
-    border-color: #ff5252;
-    background: rgba(255, 82, 82, 0.18);
-  }
-
-  /* Área Central do Robô Cúbico */
-  .bot-stage {
-    border: 1.5px solid var(--line-color);
-    border-radius: 16px;
-    background: #030303;
-    padding: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .canvas-box {
-    width: 124px;
-    height: 124px;
-    min-width: 124px;
-    min-height: 124px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000000;
-    border-radius: 14px;
-    border: 1px solid var(--line-color);
-  }
-
-  #botCanvas {
-    width: 120px;
-    height: 120px;
-    display: block;
-  }
-
-  .bot-speech {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .bot-mood-tag {
-    display: inline-block;
-    align-self: flex-start;
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--bot-color);
-    color: var(--bot-color);
-  }
-
-  .bot-msg {
-    font-size: 0.88rem;
-    line-height: 1.38;
-    color: var(--text-color);
-    word-wrap: break-word;
-  }
-
-  .stats-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.74rem;
-    opacity: 0.9;
-  }
-
-  /* Cartão da Questão */
-  .question-card {
-    border: 1.5px solid var(--line-color);
-    border-radius: 16px;
-    background: #050505;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .q-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--line-color);
-  }
-
-  .q-topic {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--bot-color);
-  }
-
-  .q-prop {
-    font-size: 0.72rem;
-    padding: 3px 8px;
-    border-radius: 8px;
-    border: 1px solid var(--line-color);
-    background: #0a0a0a;
-  }
-
-  .q-text {
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.45;
-    color: var(--text-color);
-  }
-
-  .q-formula-highlight {
-    font-family: "Courier New", Courier, monospace;
-    font-size: 0.95rem;
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px dashed var(--line-color);
-    background: #090909;
-    color: var(--bot-color);
-  }
-
-  .options-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  @media (min-width: 560px) {
-    .options-grid {
-      grid-template-columns: 1fr 1fr;
+  @media (max-width: 480px) {
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
     }
   }
 
-  .opt-btn {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .field input, .field select, .field textarea {
     width: 100%;
-    text-align: left;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1.5px solid var(--line-color);
-    background: #090909;
-    color: var(--text-color);
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    outline: none;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .color-box-inline {
     display: flex;
     align-items: center;
-    gap: 10px;
-    transition: transform 0.1s ease, border-color 0.15s ease;
+    gap: 6px;
+    background: var(--panel-2);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 4px 8px;
   }
 
-  .opt-btn:active {
-    transform: scale(0.98);
-  }
-
-  .opt-letter {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    border: 1px solid var(--line-color);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 0.8rem;
+  .color-box-inline input[type="color"] {
+    width: 34px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
     flex-shrink: 0;
   }
 
-  .opt-btn.correct {
-    border-color: #00e676;
-    background: rgba(0, 230, 118, 0.15);
+  .color-box-inline input[type="text"] {
+    border: none;
+    background: transparent;
+    padding: 4px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.8rem;
+    color: var(--text);
+    width: 100%;
   }
 
-  .opt-btn.wrong {
-    border-color: #ff5252;
-    background: rgba(255, 82, 82, 0.16);
+  .color-note {
+    font-size: 0.68rem;
+    color: var(--warn);
+    min-height: 14px;
   }
 
-  /* Ajuda: Fórmula e Dica */
-  .help-actions {
+  .action-row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .help-box {
-    display: none;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--bot-color);
-    background: #080808;
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-
-  .help-box.visible {
-    display: block;
-  }
-
-  .feedback-box {
-    display: none;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1.5px solid var(--bot-color);
-    background: color-mix(in srgb, var(--bot-color) 10%, #000000);
-    font-size: 0.88rem;
-    line-height: 1.45;
-  }
-
-  .feedback-box.visible {
-    display: block;
-  }
-
-  /* Navegação Inferior */
-  .nav-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  /* Lista de Peças */
+  .pieces-card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
   }
 
-  .nav-btn {
-    padding: 12px;
+  .piece-item {
+    background: var(--panel-2);
+    border: 1.5px solid var(--line);
     border-radius: 12px;
-    border: 1.5px solid var(--line-color);
-    background: #090909;
-    color: var(--text-color);
-    font-size: 0.88rem;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .piece-item.selected {
+    border-color: var(--accent);
+  }
+
+  .piece-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .piece-name {
+    font-size: 0.9rem;
     font-weight: 800;
-    cursor: pointer;
-    text-align: center;
   }
 
-  .nav-btn.primary {
-    border-color: var(--bot-color);
-    background: color-mix(in srgb, var(--bot-color) 16%, #000000);
+  .piece-dims {
+    font-size: 0.76rem;
+    color: var(--accent);
+    font-weight: 700;
   }
 
-  .nav-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+  .piece-attach {
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.35;
   }
 
-  /* Modais (Cores & Desempenho) */
-  .modal-backdrop {
+  .piece-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .piece-controls select {
+    background: #06080b;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.75rem;
+  }
+
+  /* Modal de Receita / Plano de Corte */
+  .modal-bg {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.88);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 14px;
-    z-index: 999;
-    overflow-y: auto;
+    padding: 12px;
+    z-index: 1000;
   }
 
-  .modal-backdrop.open {
+  .modal-bg.open {
     display: flex;
   }
 
-  .modal-panel {
+  .modal-box {
     width: 100%;
-    max-width: 540px;
+    max-width: 600px;
     max-height: 88vh;
     overflow-y: auto;
-    background: #050505;
-    border: 1.5px solid var(--bot-color);
+    background: var(--panel);
+    border: 1.5px solid var(--accent);
     border-radius: 16px;
-    padding: 16px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-  }
-
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--line-color);
-    padding-bottom: 8px;
-  }
-
-  .modal-head h3 {
-    margin: 0;
-    font-size: 1rem;
-    color: var(--bot-color);
-  }
-
-  .color-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     gap: 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--line-color);
-    border-radius: 10px;
   }
 
-  .color-row input[type="color"] {
-    width: 44px;
-    height: 32px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .preset-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .preset-btn {
-    padding: 8px;
-    border-radius: 10px;
-    border: 1px solid var(--line-color);
-    background: #0c0c0c;
-    color: var(--text-color);
+  textarea {
+    min-height: 150px;
+    font-family: "Courier New", Courier, monospace;
     font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  /* Análise de Desempenho */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .kpi-box {
-    border: 1px solid var(--line-color);
-    border-radius: 10px;
-    padding: 8px;
-    text-align: center;
-    background: #090909;
-  }
-
-  .kpi-val {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--bot-color);
-  }
-
-  .kpi-lbl {
-    font-size: 0.7rem;
-    opacity: 0.85;
-  }
-
-  .bar-row {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 8px;
-  }
-
-  .bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78rem;
-  }
-
-  .bar-track {
-    width: 100%;
-    height: 8px;
-    border-radius: 999px;
-    background: #141414;
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    height: 100%;
-    background: var(--bot-color);
-    border-radius: 999px;
-  }
-
-  .review-item {
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--line-color);
-    background: #0a0a0a;
-    font-size: 0.8rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-
-  @media (max-width: 390px) {
-    .bot-stage {
-      flex-direction: column;
-      text-align: center;
-    }
-    .bot-mood-tag {
-      align-self: center;
-    }
-    .stats-strip {
-      justify-content: center;
-    }
+    line-height: 1.4;
   }
 </style>
 </head>
 <body>
 
-<div class="app-shell">
-  <!-- Topo -->
-  <header class="top-bar">
-    <div class="brand-area">
-      <div class="brand-dot"></div>
-      <div class="brand-title">CUBO-MATH</div>
+<div class="app">
+  <!-- Cabeçalho -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-cube"></div>
+      <div>
+        <h1>MARCENARIA 3D • 90°</h1>
+        <small>MDF, Texturas, Traçado em Linha & Encaixe Automático</small>
+      </div>
     </div>
-    <div class="top-actions">
-      <button class="icon-btn" id="btnSound" title="Ativar/Desativar Som">🔊 Som</button>
-      <button class="icon-btn" id="btnColors">🎨 Cores</button>
-      <button class="icon-btn" id="btnStats">📊 Desempenho</button>
+    <div class="top-btns">
+      <button class="btn primary" id="btnOpenRecipe">📋 Receita / Móvel</button>
+      <button class="btn" id="btnNewPiece">+ Nova Peça</button>
+      <button class="btn danger" id="btnClearAll">🗑️ Limpar</button>
     </div>
   </header>
 
-  <!-- Níveis de Dificuldade -->
-  <section class="difficulty-bar" aria-label="Nível de Dificuldade">
-    <button class="diff-btn selected" data-diff="facil">
-      🟢 Fácil
-      <small>Base & Propriedades</small>
-    </button>
-    <button class="diff-btn" data-diff="medio">
-      🟡 Médio
-      <small>Intermediário</small>
-    </button>
-    <button class="diff-btn" data-diff="dificil">
-      🔴 Difícil
-      <small>Nível Concurso</small>
-    </button>
-  </section>
-
-  <!-- Trilha Sequencial -->
-  <section class="track-card">
-    <div class="track-header">
-      <span id="trackTitle">Sequência — Nível Fácil</span>
-      <span id="trackCounter">1 / 12</span>
-    </div>
-    <div class="track-nodes" id="trackNodes"></div>
-  </section>
-
-  <!-- Robô Cúbico Expressivo -->
-  <section class="bot-stage">
-    <div class="canvas-box">
-      <canvas id="botCanvas" width="240" height="240"></canvas>
-    </div>
-    <div class="bot-speech">
-      <span class="bot-mood-tag" id="botMoodTag">ATENTO</span>
-      <div class="bot-msg" id="botMsg">Olá! Escolha a alternativa correta ou consulte a fórmula e a dica passo a passo.</div>
-      <div class="stats-strip">
-        <span>✅ Acertos: <strong id="statOk">0</strong></span>
-        <span>❌ Erros: <strong id="statErr">0</strong></span>
-        <span>🔥 Sequência: <strong id="statStreak">0</strong></span>
+  <!-- Visualização 3D -->
+  <section class="stage-card">
+    <div class="stage-toolbar">
+      <div class="mode-group">
+        <button class="btn active" id="modeSolid">🪵 MDF Sólido / Textura</button>
+        <button class="btn" id="modeWire">📐 Traçado em Linha</button>
+      </div>
+      <div class="cam-group">
+        <button class="btn" id="zoomIn">＋</button>
+        <button class="btn" id="zoomOut">－</button>
+        <button class="btn" id="camReset">🎯 Reset</button>
       </div>
     </div>
+
+    <div class="canvas-wrap">
+      <canvas id="view3d"></canvas>
+      <div class="hud-metrics" id="hudMetrics">0 peças • 0,00 m² MDF</div>
+      <div class="hud-badge">Arraste para girar • Pinça/botões para zoom • Toque na peça para selecionar</div>
+    </div>
   </section>
 
-  <!-- Cartão da Questão -->
-  <main class="question-card">
-    <div class="q-meta">
-      <span class="q-topic" id="qTopic">Módulo 1 • Adição</span>
-      <span class="q-prop" id="qProp">Propriedade Comutativa</span>
+  <!-- Formulário de Peça e Encaixe em 90° -->
+  <section class="editor-card">
+    <div class="card-title">
+      <span id="editorTitle">➕ Criar Nova Peça (Encaixe em 90°)</span>
+      <span id="editingBadge" style="font-size:0.72rem; color:var(--muted);">Modo Criação</span>
     </div>
 
-    <div class="q-text" id="qText">Carregando questão...</div>
-    <div class="q-formula-highlight" id="qExpr"></div>
-
-    <div class="options-grid" id="optionsGrid"></div>
-
-    <div class="help-actions">
-      <button class="icon-btn" id="btnFormula">📘 Fórmula & Regra</button>
-      <button class="icon-btn" id="btnHint">💡 Dica Passo a Passo</button>
+    <div class="grid-2">
+      <div class="field">
+        <label for="pName">Nome da Peça</label>
+        <input type="text" id="pName" placeholder="Ex: Lateral Esquerda, Prateleira 1..." value="Peça 1" />
+      </div>
+      <div class="field">
+        <label for="pTexture">Textura MDF (ou Sem Textura)</label>
+        <select id="pTexture">
+          <option value="none">Sem Textura (Apenas Cor / Código)</option>
+          <option value="carvalho">Carvalho Natural (Veios)</option>
+          <option value="freijo">Freijó Amadeirado</option>
+          <option value="nogueira">Nogueira Escura</option>
+          <option value="branco_tx">Branco TX Acetinado</option>
+          <option value="preto_tx">Preto TX Fosco</option>
+        </select>
+      </div>
     </div>
 
-    <div class="help-box" id="formulaBox"></div>
-    <div class="help-box" id="hintBox"></div>
-    <div class="feedback-box" id="feedbackBox"></div>
-  </main>
+    <div class="grid-3">
+      <div class="field">
+        <label for="pHeight">Altura (mm)</label>
+        <input type="number" id="pHeight" min="10" max="4000" step="1" value="800" />
+      </div>
+      <div class="field">
+        <label for="pWidth">Largura (mm)</label>
+        <input type="number" id="pWidth" min="10" max="4000" step="1" value="400" />
+      </div>
+      <div class="field">
+        <label for="pThick">Espessura MDF (mm)</label>
+        <input type="number" id="pThick" min="3" max="100" step="1" value="15" />
+      </div>
+    </div>
 
-  <!-- Navegação -->
-  <nav class="nav-bar">
-    <button class="nav-btn" id="btnPrev">⬅️ Questão Anterior</button>
-    <button class="nav-btn primary" id="btnNext">Próxima Questão ➡️</button>
-  </nav>
+    <div class="grid-3">
+      <div class="field">
+        <label for="pParent">Encaixar em Qual Peça?</label>
+        <select id="pParent"></select>
+      </div>
+      <div class="field">
+        <label for="pSide">Lado de Encaixe (90°)</label>
+        <select id="pSide">
+          <option value="none">Livre na Origem (Base)</option>
+          <option value="right">Lado Direito (90°)</option>
+          <option value="left">Lado Esquerdo (90°)</option>
+          <option value="top">Topo / Cima (90°)</option>
+          <option value="bottom">Base / Baixo (90°)</option>
+          <option value="back">Fundo / Trás (90°)</option>
+          <option value="front">Frente (90°)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pColorText">Cor / Código Hex (Box Editável)</label>
+        <div class="color-box-inline">
+          <input type="color" id="pColorPicker" value="#00e5ff" title="Escolher cor com o dedo" />
+          <input type="text" id="pColorText" value="#00e5ff" placeholder="#00e5ff ou #020fx929" />
+        </div>
+        <div class="color-note" id="colorNote"></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn primary" id="btnSavePiece">💾 Adicionar Peça em 90°</button>
+      <button class="btn" id="btnCancelEdit" style="display:none;">↩️ Cancelar Edição</button>
+    </div>
+  </section>
+
+  <!-- Lista de Peças Montadas -->
+  <section class="pieces-card">
+    <div class="card-title">
+      <span>🧱 Peças do Móvel & Posicionamento</span>
+      <span id="pieceCountLabel" style="font-size:0.75rem; color:var(--muted);">0 peças</span>
+    </div>
+    <div id="piecesList"></div>
+  </section>
 </div>
 
-<!-- Modal de Cores -->
-<div class="modal-backdrop" id="colorModal">
-  <div class="modal-panel">
-    <div class="modal-head">
-      <h3>🎨 Personalizar Cores (Fundo Preto)</h3>
-      <button class="icon-btn" id="closeColorModal">✕ Fechar</button>
+<!-- Modal Receita / Móvel -->
+<div class="modal-bg" id="recipeModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>📋 Receita do Móvel / Importar Peças</span>
+      <button class="btn" id="btnCloseRecipe">✕ Fechar</button>
     </div>
-
-    <div class="color-row">
-      <label for="pickBot"><strong>Cor do Bot (Rosto e Brilho)</strong></label>
-      <input type="color" id="pickBot" value="#00f0ff" />
+    <p style="margin:0; font-size:0.78rem; color:var(--muted); line-height:1.4;">
+      Peça aqui no chat qualquer móvel (estante, sapateira, guarda-roupa, rack de TV, etc.) que eu te devolvo uma lista pronta para colar aqui, ou carregue um exemplo abaixo:
+    </p>
+    <div class="action-row">
+      <button class="btn" id="loadShelf">📚 Exemplo: Estante</button>
+      <button class="btn" id="loadShoe">👟 Exemplo: Sapateira</button>
+      <button class="btn" id="loadRack">📺 Exemplo: Rack TV</button>
     </div>
-
-    <div class="color-row">
-      <label for="pickLine"><strong>Cor dos Traços e Bordas</strong></label>
-      <input type="color" id="pickLine" value="#1f3b4d" />
+    <div class="field">
+      <label for="recipeInput">Formato por linha: Nome | Altura x Largura x Espessura | #Cor | Referencia | Lado(left, right, top, bottom, back, front, none)</label>
+      <textarea id="recipeInput"></textarea>
     </div>
-
-    <div class="color-row">
-      <label for="pickText"><strong>Cor das Letras e Números</strong></label>
-      <input type="color" id="pickText" value="#e6fbff" />
+    <div class="action-row">
+      <button class="btn primary" id="btnApplyRecipe">⚡ Montar Móvel na Tela</button>
     </div>
-
-    <div>
-      <strong style="font-size:0.82rem; display:block; margin-bottom:6px;">Temas Rápidos:</strong>
-      <div class="preset-grid">
-        <button class="preset-btn" data-preset="#00f0ff|#1f3b4d|#e6fbff">💠 Ciano Neon</button>
-        <button class="preset-btn" data-preset="#00ff88|#16422c|#e8fff3">🟢 Matrix Verde</button>
-        <button class="preset-btn" data-preset="#ffb300|#4a3408|#fff8e1">🟡 Âmbar Ouro</button>
-        <button class="preset-btn" data-preset="#ff4dff|#451945|#ffe6ff">🟣 Cyber Rosa</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal de Desempenho -->
-<div class="modal-backdrop" id="statsModal">
-  <div class="modal-panel">
-    <div class="modal-head">
-      <h3>📊 Análise de Desempenho</h3>
-      <button class="icon-btn" id="closeStatsModal">✕ Fechar</button>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiAcc">0%</div>
-        <div class="kpi-lbl">Aproveitamento</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiTotal">0</div>
-        <div class="kpi-lbl">Respondidas</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiBest">0</div>
-        <div class="kpi-lbl">Melhor Combo</div>
-      </div>
-    </div>
-
-    <div>
-      <strong style="font-size:0.84rem; display:block; margin-bottom:6px;">Desempenho por Tópico:</strong>
-      <div id="topicBars"></div>
-    </div>
-
-    <div>
-      <strong style="font-size:0.84rem; display:block; margin-bottom:6px;">Diagnóstico & Revisão de Erros:</strong>
-      <div id="reviewList"></div>
-    </div>
-
-    <button class="nav-btn" id="btnResetStats" style="border-color:#ff5252;">🗑️ Zerar Histórico deste Nível</button>
   </div>
 </div>
 
@@ -759,375 +563,133 @@
 (function() {
   "use strict";
 
+  const STORAGE_KEY = "marcenaria_3d_90_v1";
+
+  const SIDES = [
+    { value: "none", label: "Livre na Origem (Base)" },
+    { value: "right", label: "Lado Direito (90°)" },
+    { value: "left", label: "Lado Esquerdo (90°)" },
+    { value: "top", label: "Topo / Cima (90°)" },
+    { value: "bottom", label: "Base / Baixo (90°)" },
+    { value: "back", label: "Fundo / Trás (90°)" },
+    { value: "front", label: "Frente (90°)" }
+  ];
+
+  const TEXTURES = [
+    { value: "none", label: "Sem Textura (Apenas Cor / Código)" },
+    { value: "carvalho", label: "Carvalho Natural (Veios)" },
+    { value: "freijo", label: "Freijó Amadeirado" },
+    { value: "nogueira", label: "Nogueira Escura" },
+    { value: "branco_tx", label: "Branco TX Acetinado" },
+    { value: "preto_tx", label: "Preto TX Fosco" }
+  ];
+
   /* =========================================================
-     BANCO DE QUESTÕES (FÁCIL, MÉDIO E DIFÍCIL - CONCURSO)
+     SANEAR CÓDIGO DE COR (SUPORTA #HEX E CÓDIGOS COMO #020fx929)
      ========================================================= */
-  const QUESTIONS = {
-    facil: [
-      {
-        topic: "1. Adição",
-        prop: "Propriedade Comutativa",
-        text: "Na adição, a ordem das parcelas não altera a soma. Qual igualdade representa corretamente essa propriedade?",
-        expr: "a + b = b + a",
-        options: ["14 + 29 = 29 + 14", "14 + 0 = 14", "(14 + 2) + 5 = 14 + 7", "14 + 29 = 40"],
-        ans: 0,
-        formula: "Propriedade Comutativa da Adição: ∀ a, b ∈ ℝ, a + b = b + a.",
-        hint: "Procure a alternativa que apenas troca a posição dos dois números somados sem mudar o resultado (43).",
-        explain: "14 + 29 = 43 e 29 + 14 = 43. Trocar a ordem das parcelas mantém a soma idêntica."
-      },
-      {
-        topic: "2. Subtração",
-        prop: "Relação Fundamental",
-        text: "Em uma subtração, o minuendo é 85 e a diferença é 37. Qual é o valor do subtraendo?",
-        expr: "M - S = D  ⇒  S = M - D",
-        options: ["48", "52", "122", "38"],
-        ans: 0,
-        formula: "Minuendo (M) - Subtraendo (S) = Diferença (D)  ⇔  M = S + D.",
-        hint: "Se 85 menos um número dá 37, basta calcular 85 - 37.",
-        explain: "S = 85 - 37 = 48. Conferindo: 85 - 48 = 37."
-      },
-      {
-        topic: "3. Multiplicação",
-        prop: "Propriedade Distributiva",
-        text: "Aplicando a propriedade distributiva da multiplicação em relação à adição, quanto vale 6 × (10 + 4)?",
-        expr: "a × (b + c) = (a × b) + (a × c)",
-        options: ["84", "64", "24", "140"],
-        ans: 0,
-        formula: "Distributiva: a · (b + c) = a · b + a · c.",
-        hint: "Multiplique o 6 por 10 e depois o 6 por 4, somando os dois resultados.",
-        explain: "6 × 10 + 6 × 4 = 60 + 24 = 84."
-      },
-      {
-        topic: "4. Divisão",
-        prop: "Algoritmo de Euclides",
-        text: "Em uma divisão inteira, o divisor é 7, o quociente é 9 e o resto é o maior possível. Qual é o dividendo?",
-        expr: "D = d × q + r   (0 ≤ r < d)",
-        options: ["69", "63", "70", "68"],
-        ans: 0,
-        formula: "Dividendo = Divisor × Quociente + Resto. O resto máximo é sempre (Divisor - 1).",
-        hint: "Se o divisor é 7, o maior resto inteiro possível é 7 - 1 = 6.",
-        explain: "Resto máximo = 6. Logo, D = 7 × 9 + 6 = 63 + 6 = 69."
-      },
-      {
-        topic: "5. Expressões Numéricas",
-        prop: "Hierarquia (PEMDAS)",
-        text: "Resolva respeitando a ordem correta das operações:",
-        expr: "30 - 4 × (2 + 3) + 12 ÷ 4",
-        options: ["13", "133", "7", "17"],
-        ans: 0,
-        formula: "1º Parênteses ( ) → 2º Potências/Raízes → 3º Multiplicação/Divisão → 4º Adição/Subtração.",
-        hint: "Resolva primeiro (2 + 3) = 5. Depois faça 4 × 5 e 12 ÷ 4 antes de somar ou subtrair.",
-        explain: "30 - 4 × 5 + 3 = 30 - 20 + 3 = 13."
-      },
-      {
-        topic: "6. Potenciação",
-        prop: "Produto de Mesma Base",
-        text: "Simplifique a expressão usando as propriedades das potências:",
-        expr: "(2³ × 2⁴) ÷ 2⁵",
-        options: ["4", "2", "8", "32"],
-        ans: 0,
-        formula: "aᵐ · aⁿ = aᵐ⁺ⁿ   e   aᵐ ÷ aⁿ = aᵐ⁻ⁿ   (a ≠ 0).",
-        hint: "Na multiplicação de mesma base, some os expoentes (3 + 4). Na divisão, subtraia 5.",
-        explain: "2^(3 + 4 - 5) = 2² = 4."
-      },
-      {
-        topic: "7. Radiciação",
-        prop: "Raiz do Produto",
-        text: "Calcule o valor exato da expressão com radicais:",
-        expr: "√36 + √49 - ∛27",
-        options: ["10", "16", "4", "13"],
-        ans: 0,
-        formula: "ⁿ√a = b  ⇔  bⁿ = a.",
-        hint: "6² = 36, 7² = 49 e 3³ = 27.",
-        explain: "√36 = 6, √49 = 7 e ∛27 = 3. Portanto: 6 + 7 - 3 = 10."
-      },
-      {
-        topic: "8. MMC e MDC",
-        prop: "Mínimo Múltiplo Comum",
-        text: "Dois ônibus partem juntos de um terminal. Um sai a cada 12 min e o outro a cada 18 min. Após quantos minutos sairão juntos novamente?",
-        expr: "MMC(12, 18)",
-        options: ["36 min", "6 min", "72 min", "30 min"],
-        ans: 0,
-        formula: "MMC(a, b) = produto dos fatores primos comuns e não comuns com maiores expoentes.",
-        hint: "12 = 2² × 3 e 18 = 2 × 3². Pegue os maiores expoentes: 2² × 3².",
-        explain: "MMC(12, 18) = 4 × 9 = 36 minutos."
-      },
-      {
-        topic: "9. Frações",
-        prop: "Soma de Denominadores Diferentes",
-        text: "Calcule e simplifique a soma das frações:",
-        expr: "2/3 + 1/6",
-        options: ["5/6", "3/9", "3/6", "1/2"],
-        ans: 0,
-        formula: "a/b + c/d = (a·d + b·c) / (b·d)   ou via MMC dos denominadores.",
-        hint: "Transforme 2/3 em uma fração equivalente com denominador 6 multiplicando em cima e embaixo por 2.",
-        explain: "2/3 = 4/6. Somando: 4/6 + 1/6 = 5/6."
-      },
-      {
-        topic: "10. Porcentagem",
-        prop: "Desconto Percentual",
-        text: "Um produto de R$ 150,00 recebeu um desconto de 20% para pagamento à vista. Qual o valor final?",
-        expr: "Valor Final = V × (1 - i)",
-        options: ["R$ 120,00", "R$ 130,00", "R$ 30,00", "R$ 125,00"],
-        ans: 0,
-        formula: "p% de V = (p / 100) × V.",
-        hint: "10% de 150 é 15. Logo, 20% de 150 é o dobro: 30.",
-        explain: "Desconto = 0,20 × 150 = 30. Valor final = 150 - 30 = R$ 120,00."
-      },
-      {
-        topic: "11. Regra de Três",
-        prop: "Grandezas Diretamente Proporcionais",
-        text: "Se 4 cadernos custam R$ 32,00, quanto custarão 7 cadernos iguais?",
-        expr: "4 / 32 = 7 / x",
-        options: ["R$ 56,00", "R$ 48,00", "R$ 64,00", "R$ 52,00"],
-        ans: 0,
-        formula: "a / b = c / x  ⇒  a · x = b · c.",
-        hint: "Descubra primeiro o preço de 1 caderno (32 ÷ 4) e multiplique por 7.",
-        explain: "Cada caderno custa R$ 8,00. Para 7 cadernos: 7 × 8 = R$ 56,00."
-      },
-      {
-        topic: "12. Equação do 1º Grau",
-        prop: "Princípio da Equivalência",
-        text: "Determine o valor de x na equação:",
-        expr: "3x - 7 = 2x + 8",
-        options: ["15", "1", "5", "3"],
-        ans: 0,
-        formula: "Isolar a incógnita aplicando operações inversas em ambos os membros.",
-        hint: "Subtraia 2x dos dois lados e some 7 aos dois lados.",
-        explain: "3x - 2x = 8 + 7  ⇒  x = 15."
-      }
-    ],
+  function sanitizeColorInput(raw) {
+    if (!raw || typeof raw !== "string") {
+      return { hex: "#00e5ff", note: "" };
+    }
+    const trimmed = raw.trim();
+    const strictHex = /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.exec(trimmed);
+    if (strictHex) {
+      let h = strictHex[1];
+      if (h.length === 3) h = h.split("").map(c => c + c).join("");
+      return { hex: "#" + h.toLowerCase(), note: "" };
+    }
 
-    medio: [
-      {
-        topic: "1. Inteiros & Sinais",
-        prop: "Potência de Base Negativa",
-        text: "Qual é o resultado da expressão numérica com números inteiros?",
-        expr: "(-3)² - 3² + (-2)³",
-        options: ["-8", "10", "8", "-26"],
-        ans: 0,
-        formula: "(-a)² = +a², mas -a² = -(a²). Expoente ímpar mantém o sinal da base.",
-        hint: "Note a diferença: (-3)² = +9, enquanto -3² = -9.",
-        explain: "(-3)² = 9; -3² = -9; (-2)³ = -8. Soma: 9 - 9 - 8 = -8."
-      },
-      {
-        topic: "2. Expoentes Negativos",
-        prop: "Inversão da Base",
-        text: "Calcule o valor da expressão:",
-        expr: "(1/2)⁻³ + 4⁰ - 9^(1/2)",
-        options: ["6", "2", "5", "9"],
-        ans: 0,
-        formula: "(a/b)⁻ⁿ = (b/a)ⁿ;   a⁰ = 1 (a ≠ 0);   a^(1/2) = √a.",
-        hint: "Inverta 1/2 para 2³ = 8. Lembre que 9^(1/2) é √9 = 3.",
-        explain: "2³ + 1 - 3 = 8 + 1 - 3 = 6."
-      },
-      {
-        topic: "3. Radicais",
-        prop: "Simplificação e Soma",
-        text: "Reduza aos termos semelhantes:",
-        expr: "√50 + √18 - √8",
-        options: ["6√2", "8√2", "√60", "4√2"],
-        ans: 0,
-        formula: "√(a² · b) = a√b   (para a, b ≥ 0).",
-        hint: "Fatore cada número dentro da raiz: 50 = 25×2, 18 = 9×2 e 8 = 4×2.",
-        explain: "5√2 + 3√2 - 2√2 = (5 + 3 - 2)√2 = 6√2."
-      },
-      {
-        topic: "4. Dízima Periódica",
-        prop: "Fração Geratriz",
-        text: "Qual é a fração geratriz irredutível da dízima periódica 0,454545...?",
-        expr: "x = 0,4545...  ⇒  100x - x = 45",
-        options: ["5/11", "9/20", "45/100", "3/7"],
-        ans: 0,
-        formula: "Período de 2 algarismos → denominador 99, depois simplifique.",
-        hint: "Escreva 45/99 e divida numerador e denominador por 9.",
-        explain: "45/99 dividindo por 9 em cima e embaixo resulta em 5/11."
-      },
-      {
-        topic: "5. Porcentagens Sucessivas",
-        prop: "Fator de Multiplicação",
-        text: "Um item sofre aumento de 20% e, em seguida, desconto de 20%. Em relação ao preço inicial, houve:",
-        expr: "F = 1,20 × 0,80",
-        options: ["Desconto de 4%", "Nenhum reajuste (0%)", "Aumento de 4%", "Desconto de 2%"],
-        ans: 0,
-        formula: "Fator acumulado = (1 + i₁) × (1 - i₂).",
-        hint: "Teste com valor inicial 100: +20% vai para 120; -20% de 120 tira 24.",
-        explain: "1,20 × 0,80 = 0,96 = 96% do valor original → redução líquida de 4%."
-      },
-      {
-        topic: "6. Regra de Três Inversa",
-        prop: "Grandezas Inversamente Proporcionais",
-        text: "6 máquinas idênticas produzem um lote em 10 dias. Em quantos dias 15 dessas máquinas farão o mesmo lote?",
-        expr: "6 × 10 = 15 × x",
-        options: ["4 dias", "25 dias", "5 dias", "6 dias"],
-        ans: 0,
-        formula: "Grandezas inversas: a · b = c · x (produto constante).",
-        hint: "Mais máquinas levam menos tempo! Multiplique 6 × 10 e divida por 15.",
-        explain: "60 ÷ 15 = 4 dias."
-      },
-      {
-        topic: "7. Média Ponderada",
-        prop: "Pesos Proporcionais",
-        text: "Um aluno tirou 6,0 na prova (peso 2) e 9,0 no projeto (peso 3). Qual foi sua média ponderada?",
-        expr: "Mp = (x₁·p₁ + x₂·p₂) / (p₁ + p₂)",
-        options: ["7,8", "7,5", "8,0", "7,2"],
-        ans: 0,
-        formula: "Média Ponderada = Σ(nota × peso) ÷ Σ(pesos).",
-        hint: "Calcule (6×2 + 9×3) e divida pela soma dos pesos (2 + 3 = 5).",
-        explain: "(12 + 27) / 5 = 39 / 5 = 7,8."
-      },
-      {
-        topic: "8. Produtos Notáveis",
-        prop: "Diferença de Quadrados",
-        text: "Calcule mentalmente usando produtos notáveis:",
-        expr: "103² - 97²",
-        options: ["1.200", "600", "36", "2.000"],
-        ans: 0,
-        formula: "a² - b² = (a + b)(a - b)",
-        hint: "Some 103 + 97 e multiplique pela diferença 103 - 97.",
-        explain: "(103 + 97)(103 - 97) = 200 × 6 = 1.200."
-      },
-      {
-        topic: "9. Sistema Linear 2×2",
-        prop: "Método da Adição",
-        text: "Sabendo que x + y = 14 e x - y = 4, qual o valor do produto x · y?",
-        expr: "{ x + y = 14 ; x - y = 4 }",
-        options: ["45", "40", "48", "36"],
-        ans: 0,
-        formula: "Somando as equações: 2x = (x+y) + (x-y).",
-        hint: "Some as duas equações para achar 2x = 18.",
-        explain: "2x = 18 ⇒ x = 9. Como 9 + y = 14 ⇒ y = 5. Produto: 9 × 5 = 45."
-      },
-      {
-        topic: "10. Juros Simples",
-        prop: "Montante e Taxa",
-        text: "Um capital de R$ 2.000,00 aplicado a juros simples de 3% ao mês durante 5 meses gera qual montante?",
-        expr: "M = C · (1 + i · t)",
-        options: ["R$ 2.300,00", "R$ 300,00", "R$ 2.150,00", "R$ 2.600,00"],
-        ans: 0,
-        formula: "J = C · i · t   e   M = C + J.",
-        hint: "Calcule 3% de 2.000 (= 60 por mês) e multiplique por 5 meses.",
-        explain: "J = 2000 × 0,03 × 5 = 300. Montante = 2000 + 300 = R$ 2.300,00."
-      }
-    ],
+    // Caso o usuário digite algo como "#020fx929" com caracteres extras
+    const hexChars = trimmed.replace(/[^0-9a-fA-F]/g, "");
+    if (hexChars.length >= 6) {
+      const h6 = hexChars.slice(0, 6).toLowerCase();
+      return {
+        hex: "#" + h6,
+        note: `Código "${trimmed}" interpretado como #${h6.toUpperCase()}`
+      };
+    }
+    if (hexChars.length > 0) {
+      const padded = (hexChars + "000000").slice(0, 6).toLowerCase();
+      return {
+        hex: "#" + padded,
+        note: `Código "${trimmed}" completado para #${padded.toUpperCase()}`
+      };
+    }
+    return { hex: "#00e5ff", note: "Código inválido — usando #00E5FF" };
+  }
 
-    dificil: [
+  /* =========================================================
+     ESTADO INICIAL
+     ========================================================= */
+  let state = {
+    viewMode: "solid", // "solid" | "wire"
+    selectedId: null,
+    editingId: null,
+    cam: {
+      rotX: 0.48,
+      rotY: -0.62,
+      zoom: 0.72,
+      panX: 0,
+      panY: 0
+    },
+    pieces: [
       {
-        topic: "1. Concurso • Álgebra",
-        prop: "Quadrado da Soma & Identidade",
-        text: "(Estilo FGV) Se x + 1/x = 5, então o valor de x² + 1/x² é igual a:",
-        expr: "(x + 1/x)² = x² + 2·x·(1/x) + 1/x²",
-        options: ["23", "25", "27", "21"],
-        ans: 0,
-        formula: "(a + b)² = a² + 2ab + b²  ⇒  x² + 1/x² = (x + 1/x)² - 2.",
-        hint: "Eleve os dois lados de (x + 1/x = 5) ao quadrado. O termo do meio 2·x·(1/x) vale 2.",
-        explain: "5² = x² + 2 + 1/x²  ⇒  25 - 2 = 23."
+        id: "p_lat_esq",
+        name: "Lateral Esquerda",
+        h: 900,
+        w: 350,
+        t: 15,
+        color: "#c8965a",
+        texture: "carvalho",
+        parentId: null,
+        side: "none"
       },
       {
-        topic: "2. Concurso • Racionalização",
-        prop: "Fator Conjugado",
-        text: "(Estilo VUNESP) Racionalizando e simplificando a fração 6 / (√5 - √2), obtém-se:",
-        expr: "6 / (√5 - √2) × (√5 + √2) / (√5 + √2)",
-        options: ["2(√5 + √2)", "6(√5 + √2)", "3(√5 - √2)", "√5 + √2"],
-        ans: 0,
-        formula: "a / (√b - √c) = a(√b + √c) / (b - c).",
-        hint: "Multiplique numerador e denominador pelo conjugado (√5 + √2). O denominador vira 5 - 2 = 3.",
-        explain: "6(√5 + √2) / (5 - 2) = 6(√5 + √2) / 3 = 2(√5 + √2)."
+        id: "p_lat_dir",
+        name: "Lateral Direita",
+        h: 900,
+        w: 350,
+        t: 15,
+        color: "#c8965a",
+        texture: "carvalho",
+        parentId: "p_lat_esq",
+        side: "right"
       },
       {
-        topic: "3. Concurso • Potências",
-        prop: "Comparação de Expoentes",
-        text: "(Estilo CESPE/CEBRASPE) Colocando em ordem crescente os números A = 2³⁰, B = 3²⁰ e C = 5¹⁰, tem-se:",
-        expr: "2³⁰ = (2³)¹⁰  |  3²⁰ = (3²)¹⁰  |  5¹⁰",
-        options: ["C < A < B", "A < B < C", "C < B < A", "B < A < C"],
-        ans: 0,
-        formula: "a^(m·n) = (aᵐ)ⁿ — iguale os expoentes pelo MDC(30, 20, 10) = 10.",
-        hint: "Reescreva todos com expoente 10: A = 8¹⁰, B = 9¹⁰ e C = 5¹⁰.",
-        explain: "Como 5¹⁰ < 8¹⁰ < 9¹⁰, temos C < A < B."
+        id: "p_base",
+        name: "Base Inferior (90°)",
+        h: 15,
+        w: 335,
+        t: 570,
+        color: "#00e5ff",
+        texture: "none",
+        parentId: "p_lat_esq",
+        side: "bottom"
       },
       {
-        topic: "4. Concurso • Torneiras",
-        prop: "Vazão e Trabalho Conjunto",
-        text: "(Estilo FCC) Uma torneira enche um tanque em 6 horas e outra, sozinha, em 3 horas. Abertas juntas, enchem o tanque em:",
-        expr: "1/T = 1/t₁ + 1/t₂",
-        options: ["2 horas", "4,5 horas", "1,5 hora", "3 horas"],
-        ans: 0,
-        formula: "T_conjunto = (t₁ · t₂) / (t₁ + t₂).",
-        hint: "Em 1 hora, a primeira enche 1/6 do tanque e a segunda enche 1/3 (= 2/6).",
-        explain: "1/T = 1/6 + 2/6 = 3/6 = 1/2  ⇒  T = 2 horas."
-      },
-      {
-        topic: "5. Concurso • Regra de Três Composta",
-        prop: "Processo × Produto",
-        text: "(Estilo FGV) 8 operários constroem 20 metros de muro em 5 dias. Quantos dias 10 operários levarão para construir 50 metros do mesmo muro?",
-        expr: "(Operários × Dias) / Produção = Constante",
-        options: ["10 dias", "8 dias", "12 dias", "6 dias"],
-        ans: 0,
-        formula: "(O₁ · D₁) / P₁ = (O₂ · D₂) / P₂.",
-        hint: "Isole a produção (20m e 50m): (8 × 5) / 20 = (10 × x) / 50.",
-        explain: "40 / 20 = 10x / 50  ⇒  2 = x / 5  ⇒  x = 10 dias."
-      },
-      {
-        topic: "6. Concurso • Divisão Proporcional",
-        prop: "Inversamente Proporcional",
-        text: "(Estilo VUNESP) Divida R$ 390,00 em partes inversamente proporcionais a 2, 3 e 4. Qual é a maior parte?",
-        expr: "k/2 + k/3 + k/4 = 390",
-        options: ["R$ 180,00", "R$ 120,00", "R$ 90,00", "R$ 200,00"],
-        ans: 0,
-        formula: "Partes inversas a (a, b, c) são proporcionais a (1/a, 1/b, 1/c).",
-        hint: "Tire o MMC(2, 3, 4) = 12: (6k + 4k + 3k)/12 = 390 ⇒ 13k/12 = 390.",
-        explain: "k = (390 × 12) / 13 = 360. Maior parte = k/2 = 360/2 = R$ 180,00."
-      },
-      {
-        topic: "7. Concurso • Lucro sobre Venda",
-        prop: "Margem sobre Preço Final",
-        text: "(Estilo FCC) Um comerciante comprou um item por R$ 160,00 e deseja vendê-lo com lucro de 20% SOBRE O PREÇO DE VENDA. Por quanto deve vender?",
-        expr: "V = C + 0,20·V  ⇒  0,80·V = C",
-        options: ["R$ 200,00", "R$ 192,00", "R$ 196,00", "R$ 210,00"],
-        ans: 0,
-        formula: "Custo = Preço de Venda × (1 - Margem sobre Venda).",
-        hint: "Cuidado! 20% sobre a venda significa que o custo (160) representa 80% do preço final.",
-        explain: "0,80 · V = 160  ⇒  V = 160 / 0,8 = R$ 200,00. (Conferindo: 20% de 200 = 40; 200 - 40 = 160)."
-      },
-      {
-        topic: "8. Concurso • Resto na Divisão",
-        prop: "Divisibilidade",
-        text: "(Estilo CESPE) Um número natural N dividido por 12 deixa resto 7. Qual será o resto da divisão de (N + 11) por 12?",
-        expr: "N = 12q + 7",
-        options: ["6", "7", "5", "0"],
-        ans: 0,
-        formula: "N + k = d·q + (r + k)  ⇒  divida (r + k) por d.",
-        hint: "Some o resto antigo (7) com 11 (= 18) e veja quanto sobra ao dividir 18 por 12.",
-        explain: "N + 11 = 12q + 7 + 11 = 12q + 18 = 12(q + 1) + 6. Resto = 6."
+        id: "p_topo",
+        name: "Topo Superior (90°)",
+        h: 15,
+        w: 335,
+        t: 570,
+        color: "#00e5ff",
+        texture: "none",
+        parentId: "p_lat_esq",
+        side: "top"
       }
     ]
   };
 
-  /* =========================================================
-     ESTADO DO JOGO & ARMAZENAMENTO OFFLINE
-     ========================================================= */
-  const STORAGE_KEY = "cubo_math_v3_state";
-
-  let state = {
-    diff: "facil",
-    index: { facil: 0, medio: 0, dificil: 0 },
-    answers: { facil: {}, medio: {}, dificil: {} }, // { qIdx: { chosen, correct } }
-    streak: 0,
-    bestStreak: 0,
-    sound: true,
-    colors: {
-      bot: "#00f0ff",
-      line: "#1f3b4d",
-      text: "#e6fbff"
-    }
-  };
+  function uid() {
+    return "p_" + Math.random().toString(36).slice(2, 9);
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.colors) {
+        if (parsed && Array.isArray(parsed.pieces)) {
           state = Object.assign(state, parsed);
         }
       }
@@ -1136,580 +698,879 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        viewMode: state.viewMode,
+        selectedId: state.selectedId,
+        cam: state.cam,
+        pieces: state.pieces
+      }));
     } catch (e) {}
   }
 
   /* =========================================================
-     ÁUDIO PROCEDURAL LEVE
+     CÁLCULO DE POSIÇÃO E ENCAIXE EM 90° ENTRE PEÇAS
+     Eixos em mm:
+       X = largura / horizontal esquerda-direita
+       Y = altura / vertical (positivo para cima)
+       Z = profundidade / frente-trás
+     Cada peça possui dimensões locais [sx, sy, sz] e pode ser
+     rotacionada 90° em relação à peça base quando encaixada.
      ========================================================= */
-  let audioCtx = null;
-  function playTone(freq, type, duration, delay) {
-    if (!state.sound) return;
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+  function computeBoxForPiece(piece, mapById, visited) {
+    if (!visited) visited = new Set();
+    if (visited.has(piece.id)) {
+      return { x: 0, y: 0, z: 0, sx: piece.w, sy: piece.h, sz: piece.t };
+    }
+    visited.add(piece.id);
+
+    // Dimensões base da própria peça
+    let sx = Math.max(3, Number(piece.w) || 100);
+    let sy = Math.max(3, Number(piece.h) || 100);
+    let sz = Math.max(3, Number(piece.t) || 15);
+
+    const parent = piece.parentId ? mapById.get(piece.parentId) : null;
+    if (!parent || piece.side === "none") {
+      return { x: 0, y: 0, z: 0, sx, sy, sz };
+    }
+
+    const pBox = computeBoxForPiece(parent, mapById, visited);
+
+    // Ao encaixar em 90° em uma face da peça de referência,
+    // se a peça atual for uma placa fina (ex: espessura 15mm), orientamos sua espessura
+    // de modo natural para formar um encaixe de caixaria em 90° limpo e preciso.
+    const dims = [sx, sy, sz].sort((a, b) => a - b); // [menor(espessura), médio, maior]
+    const minD = dims[0];
+    const midD = dims[1];
+    const maxD = dims[2];
+
+    let x = pBox.x;
+    let y = pBox.y;
+    let z = pBox.z;
+
+    switch (piece.side) {
+      case "right": {
+        // Encaixa no lado direito (+X) da peça referência
+        sx = minD;
+        sy = Math.max(sy, pBox.sy);
+        sz = Math.max(sz, pBox.sz);
+        x = pBox.x + pBox.sx / 2 + sx / 2;
+        y = pBox.y;
+        z = pBox.z;
+        break;
       }
-      if (!audioCtx) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      case "left": {
+        // Encaixa no lado esquerdo (-X) da peça referência
+        sx = minD;
+        sy = Math.max(sy, pBox.sy);
+        sz = Math.max(sz, pBox.sz);
+        x = pBox.x - pBox.sx / 2 - sx / 2;
+        y = pBox.y;
+        z = pBox.z;
+        break;
+      }
+      case "top": {
+        // Encaixa no topo (+Y) da peça referência em 90°
+        sy = minD;
+        sx = Math.max(maxD, pBox.sx);
+        sz = Math.min(midD, pBox.sz);
+        x = pBox.x;
+        y = pBox.y + pBox.sy / 2 + sy / 2;
+        z = pBox.z;
+        break;
+      }
+      case "bottom": {
+        // Encaixa na base (-Y) da peça referência em 90°
+        sy = minD;
+        sx = Math.max(maxD, pBox.sx);
+        sz = Math.min(midD, pBox.sz);
+        x = pBox.x;
+        y = pBox.y - pBox.sy / 2 - sy / 2;
+        z = pBox.z;
+        break;
+      }
+      case "back": {
+        // Encaixa atrás (-Z) da peça referência em 90°
+        sz = minD;
+        sx = Math.max(maxD, pBox.sx);
+        sy = Math.max(midD, pBox.sy);
+        x = pBox.x;
+        y = pBox.y;
+        z = pBox.z - pBox.sz / 2 - sz / 2;
+        break;
+      }
+      case "front": {
+        // Encaixa na frente (+Z) da peça referência em 90°
+        sz = minD;
+        sx = Math.max(maxD, pBox.sx);
+        sy = Math.max(midD, pBox.sy);
+        x = pBox.x;
+        y = pBox.y;
+        z = pBox.z + pBox.sz / 2 + sz / 2;
+        break;
+      }
+    }
 
-      const now = audioCtx.currentTime + (delay || 0);
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    } catch (e) {}
+    return { x, y, z, sx, sy, sz };
   }
 
-  function sfxOk() {
-    playTone(523.25, "triangle", 0.14, 0);
-    playTone(659.25, "triangle", 0.18, 0.09);
-    playTone(783.99, "triangle", 0.24, 0.18);
-  }
-
-  function sfxErr() {
-    playTone(240, "sawtooth", 0.18, 0);
-    playTone(185, "sawtooth", 0.25, 0.12);
-  }
-
-  function sfxClick() {
-    playTone(440, "sine", 0.06, 0);
+  function computeAllBoxes() {
+    const mapById = new Map();
+    state.pieces.forEach(p => mapById.set(p.id, p));
+    const result = [];
+    state.pieces.forEach(p => {
+      const box = computeBoxForPiece(p, mapById, new Set());
+      result.push({ piece: p, box });
+    });
+    return result;
   }
 
   /* =========================================================
-     CORES & TEMA
+     TEXTURAS PROCEDURAIS DE MDF
      ========================================================= */
-  function applyColors() {
-    const root = document.documentElement;
-    root.style.setProperty("--bot-color", state.colors.bot);
-    root.style.setProperty("--line-color", state.colors.line);
-    root.style.setProperty("--text-color", state.colors.text);
+  const patternCache = new Map();
 
-    document.getElementById("pickBot").value = state.colors.bot;
-    document.getElementById("pickLine").value = state.colors.line;
-    document.getElementById("pickText").value = state.colors.text;
-  }
+  function getTexturePattern(ctx, textureKey, baseHex) {
+    if (!textureKey || textureKey === "none") return null;
+    const key = textureKey + "_" + baseHex;
+    if (patternCache.has(key)) return patternCache.get(key);
 
-  /* =========================================================
-     ROBÔ CÚBICO COM BORDAS ARREDONDADAS (CANVAS 2D SEGURO)
-     ========================================================= */
-  const canvas = document.getElementById("botCanvas");
-  const ctx = canvas.getContext("2d");
-  let botMood = "idle"; // idle | happy | streak | thinking | error | master
-  let animTick = 0;
+    const off = document.createElement("canvas");
+    off.width = 64;
+    off.height = 64;
+    const octx = off.getContext("2d");
 
-  function roundRectPath(c, x, y, w, h, r) {
-    const radius = Math.min(r, w / 2, h / 2);
-    c.beginPath();
-    c.moveTo(x + radius, y);
-    c.arcTo(x + w, y, x + w, y + h, radius);
-    c.arcTo(x + w, y + h, x, y + h, radius);
-    c.arcTo(x, y + h, x, y, radius);
-    c.arcTo(x, y, x + w, y, radius);
-    c.closePath();
-  }
-
-  function renderBot() {
-    animTick += 0.05;
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const botColor = state.colors.bot || "#00f0ff";
-    const lineColor = state.colors.line || "#1f3b4d";
-
-    const floatY = Math.sin(animTick * 1.4) * 4;
-    const cx = w / 2;
-    const cy = h / 2 + 8 + floatY;
-
-    // Antena
-    ctx.strokeStyle = botColor;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 68);
-    ctx.lineTo(cx, cy - 90);
-    ctx.stroke();
-
-    ctx.fillStyle = botColor;
-    ctx.shadowColor = botColor;
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(cx, cy - 94, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Orelhas laterais
-    ctx.fillStyle = lineColor;
-    roundRectPath(ctx, cx - 84, cy - 22, 12, 44, 6);
-    ctx.fill();
-    roundRectPath(ctx, cx + 72, cy - 22, 12, 44, 6);
-    ctx.fill();
-
-    // Corpo / Cabeça Cúbica com Bordas Arredondadas
-    ctx.fillStyle = "#070707";
-    ctx.strokeStyle = botColor;
-    ctx.lineWidth = 6;
-    ctx.shadowColor = botColor;
-    ctx.shadowBlur = 14;
-    roundRectPath(ctx, cx - 72, cy - 68, 144, 136, 30);
-    ctx.fill();
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    // Visor interno
-    ctx.fillStyle = "#000000";
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 3;
-    roundRectPath(ctx, cx - 56, cy - 48, 112, 96, 20);
-    ctx.fill();
-    ctx.stroke();
-
-    // Bochechas
-    ctx.fillStyle = botColor;
-    ctx.globalAlpha = 0.25;
-    ctx.beginPath();
-    ctx.ellipse(cx - 34, cy + 16, 10, 6, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 34, cy + 16, 10, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // Olhos e Boca conforme expressão
-    ctx.strokeStyle = botColor;
-    ctx.fillStyle = botColor;
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-
-    const blink = Math.sin(animTick * 0.7) > 0.97;
-
-    if (botMood === "happy" || botMood === "streak" || botMood === "master") {
-      // Olhos em arco feliz ^ ^
-      ctx.beginPath();
-      ctx.arc(cx - 26, cy - 10, 12, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx + 26, cy - 10, 12, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.stroke();
-
-      // Sorriso aberto
-      ctx.beginPath();
-      ctx.arc(cx, cy + 10, 20, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-    } else if (botMood === "error") {
-      // Olhos X_X
-      ctx.beginPath();
-      ctx.moveTo(cx - 34, cy - 22); ctx.lineTo(cx - 18, cy - 6);
-      ctx.moveTo(cx - 18, cy - 22); ctx.lineTo(cx - 34, cy - 6);
-      ctx.moveTo(cx + 18, cy - 22); ctx.lineTo(cx + 34, cy - 6);
-      ctx.moveTo(cx + 34, cy - 22); ctx.lineTo(cx + 18, cy - 6);
-      ctx.stroke();
-
-      // Boca ondulada
-      ctx.beginPath();
-      ctx.arc(cx, cy + 26, 15, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-    } else if (botMood === "thinking") {
-      // Olho esquerdo normal, direito semicerrado
-      ctx.beginPath();
-      ctx.arc(cx - 26, cy - 14, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(cx + 16, cy - 14);
-      ctx.lineTo(cx + 36, cy - 14);
-      ctx.stroke();
-
-      // Boca pensativa
-      ctx.beginPath();
-      ctx.moveTo(cx - 12, cy + 18);
-      ctx.lineTo(cx + 14, cy + 14);
-      ctx.stroke();
+    if (textureKey === "branco_tx") {
+      octx.fillStyle = baseHex || "#f4f6f8";
+      octx.fillRect(0, 0, 64, 64);
+      octx.fillStyle = "rgba(0,0,0,0.03)";
+      for (let i = 0; i < 64; i += 4) {
+        octx.fillRect(0, i, 64, 1);
+      }
+    } else if (textureKey === "preto_tx") {
+      octx.fillStyle = baseHex || "#181a1f";
+      octx.fillRect(0, 0, 64, 64);
+      octx.fillStyle = "rgba(255,255,255,0.04)";
+      for (let i = 0; i < 64; i += 3) {
+        octx.fillRect(i, 0, 1, 64);
+      }
     } else {
-      // Idle atento
-      if (blink) {
-        ctx.beginPath();
-        ctx.moveTo(cx - 36, cy - 14); ctx.lineTo(cx - 16, cy - 14);
-        ctx.moveTo(cx + 16, cy - 14); ctx.lineTo(cx + 36, cy - 14);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(cx - 26, cy - 14, 9, 0, Math.PI * 2);
-        ctx.arc(cx + 26, cy - 14, 9, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#000000";
-        ctx.beginPath();
-        ctx.arc(cx - 23, cy - 17, 3, 0, Math.PI * 2);
-        ctx.arc(cx + 29, cy - 17, 3, 0, Math.PI * 2);
-        ctx.fill();
+      // Amadeirado (carvalho, freijo, nogueira)
+      octx.fillStyle = baseHex || "#c8965a";
+      octx.fillRect(0, 0, 64, 64);
+      for (let y = 0; y < 64; y += 2) {
+        const wave = Math.sin(y * 0.25) * 4;
+        octx.strokeStyle = (y % 4 === 0) ? "rgba(45, 22, 5, 0.22)" : "rgba(255, 235, 200, 0.10)";
+        octx.lineWidth = 1.2;
+        octx.beginPath();
+        octx.moveTo(0, y);
+        octx.bezierCurveTo(20, y + wave, 44, y - wave, 64, y);
+        octx.stroke();
       }
+    }
 
-      ctx.strokeStyle = botColor;
+    const pat = ctx.createPattern(off, "repeat");
+    patternCache.set(key, pat);
+    return pat;
+  }
+
+  /* =========================================================
+     MOTOR 3D EM CANVAS (ROTAÇÃO, PROJEÇÃO, SÓLIDO & LINHA)
+     ========================================================= */
+  const canvas = document.getElementById("view3d");
+  const ctx = canvas.getContext("2d");
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(200, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function projectPoint(x, y, z, center, scale) {
+    // Rotação em Y
+    const cosY = Math.cos(state.cam.rotY);
+    const sinY = Math.sin(state.cam.rotY);
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
+
+    // Rotação em X (Y positivo em mm aponta para cima; na tela Y cresce para baixo)
+    const cosX = Math.cos(state.cam.rotX);
+    const sinX = Math.sin(state.cam.rotX);
+    const y2 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+
+    const fov = 950;
+    const persp = fov / Math.max(240, fov + z2 * scale);
+
+    return {
+      sx: center.x + state.cam.panX + x1 * scale * persp,
+      sy: center.y + state.cam.panY - y2 * scale * persp,
+      depth: z2
+    };
+  }
+
+  function getBoxVertices(b) {
+    const hx = b.sx / 2;
+    const hy = b.sy / 2;
+    const hz = b.sz / 2;
+    return [
+      { x: b.x - hx, y: b.y - hy, z: b.z - hz }, // 0
+      { x: b.x + hx, y: b.y - hy, z: b.z - hz }, // 1
+      { x: b.x + hx, y: b.y + hy, z: b.z - hz }, // 2
+      { x: b.x - hx, y: b.y + hy, z: b.z - hz }, // 3
+      { x: b.x - hx, y: b.y - hy, z: b.z + hz }, // 4
+      { x: b.x + hx, y: b.y - hy, z: b.z + hz }, // 5
+      { x: b.x + hx, y: b.y + hy, z: b.z + hz }, // 6
+      { x: b.x - hx, y: b.y + hy, z: b.z + hz }  // 7
+    ];
+  }
+
+  const FACES = [
+    { idx: [4, 5, 6, 7], shade: 1.0 },   // Frente (+Z)
+    { idx: [1, 0, 3, 2], shade: 0.72 },  // Trás (-Z)
+    { idx: [5, 1, 2, 6], shade: 0.88 },  // Direita (+X)
+    { idx: [0, 4, 7, 3], shade: 0.82 },  // Esquerda (-X)
+    { idx: [3, 2, 6, 7], shade: 1.08 },  // Topo (+Y)
+    { idx: [0, 1, 5, 4], shade: 0.62 }   // Base (-Y)
+  ];
+
+  const EDGES = [
+    [0,1],[1,2],[2,3],[3,0],
+    [4,5],[5,6],[6,7],[7,4],
+    [0,4],[1,5],[2,6],[3,7]
+  ];
+
+  function shadeHex(hex, factor) {
+    const clean = (hex || "#00e5ff").replace("#", "");
+    const num = parseInt(clean.length === 3 ? clean.split("").map(c=>c+c).join("") : clean, 16);
+    if (isNaN(num)) return "#00e5ff";
+    const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+    const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+    const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function drawScene() {
+    resizeCanvas();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.width / dpr;
+    const h = canvas.height / dpr;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, w, h);
+
+    const center = { x: w * 0.5, y: h * 0.56 };
+    const scale = 0.24 * state.cam.zoom;
+
+    // Grade técnica no piso (Y = -450 aproximado da base)
+    ctx.strokeStyle = "#111922";
+    ctx.lineWidth = 1;
+    const gridStep = 150;
+    const floorY = -450;
+    for (let g = -600; g <= 600; g += gridStep) {
+      const pA = projectPoint(g, floorY, -600, center, scale);
+      const pB = projectPoint(g, floorY, 600, center, scale);
       ctx.beginPath();
-      ctx.arc(cx, cy + 8, 15, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.moveTo(pA.sx, pA.sy);
+      ctx.lineTo(pB.sx, pB.sy);
+      ctx.stroke();
+
+      const pC = projectPoint(-600, floorY, g, center, scale);
+      const pD = projectPoint(600, floorY, g, center, scale);
+      ctx.beginPath();
+      ctx.moveTo(pC.sx, pC.sy);
+      ctx.lineTo(pD.sx, pD.sy);
       ctx.stroke();
     }
 
-    requestAnimationFrame(renderBot);
-  }
+    // Eixos X (vermelho), Y (verde), Z (azul)
+    const origin = projectPoint(0, floorY, 0, center, scale);
+    const axX = projectPoint(220, floorY, 0, center, scale);
+    const axY = projectPoint(0, floorY + 220, 0, center, scale);
+    const axZ = projectPoint(0, floorY, 220, center, scale);
 
-  function setBotExpression(mood, tagText, message) {
-    botMood = mood;
-    document.getElementById("botMoodTag").textContent = tagText;
-    document.getElementById("botMsg").textContent = message;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ff4d4d";
+    ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axX.sx, axX.sy); ctx.stroke();
+
+    ctx.strokeStyle = "#4dff88";
+    ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axY.sx, axY.sy); ctx.stroke();
+
+    ctx.strokeStyle = "#4da6ff";
+    ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axZ.sx, axZ.sy); ctx.stroke();
+
+    const items = computeAllBoxes();
+    const renderables = [];
+
+    items.forEach(({ piece, box }) => {
+      const verts3D = getBoxVertices(box);
+      const proj = verts3D.map(v => projectPoint(v.x, v.y, v.z, center, scale));
+      const avgDepth = proj.reduce((acc, p) => acc + p.depth, 0) / proj.length;
+      renderables.push({ piece, box, proj, avgDepth });
+    });
+
+    // Ordena do mais distante para o mais próximo
+    renderables.sort((a, b) => a.avgDepth - b.avgDepth);
+
+    renderables.forEach(({ piece, proj }) => {
+      const isSelected = piece.id === state.selectedId;
+      const baseColor = piece.color || "#00e5ff";
+
+      if (state.viewMode === "solid") {
+        // Ordena faces da caixa por profundidade
+        const orderedFaces = FACES.map(f => {
+          const zMean = f.idx.reduce((s, i) => s + proj[i].depth, 0) / 4;
+          return { ...f, zMean };
+        }).sort((a, b) => a.zMean - b.zMean);
+
+        orderedFaces.forEach(face => {
+          ctx.beginPath();
+          face.idx.forEach((vIdx, k) => {
+            const pt = proj[vIdx];
+            if (k === 0) ctx.moveTo(pt.sx, pt.sy);
+            else ctx.lineTo(pt.sx, pt.sy);
+          });
+          ctx.closePath();
+
+          const pat = getTexturePattern(ctx, piece.texture, baseColor);
+          if (pat) {
+            ctx.fillStyle = pat;
+            ctx.fill();
+            ctx.fillStyle = face.shade >= 1 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.22)";
+            ctx.fill();
+          } else {
+            ctx.fillStyle = shadeHex(baseColor, face.shade);
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = isSelected ? "#ffffff" : "rgba(0,0,0,0.45)";
+          ctx.lineWidth = isSelected ? 2 : 1;
+          ctx.stroke();
+        });
+      }
+
+      // Arestas / Traçado em Linha (sempre nítido no modo linha, e destaque se selecionada)
+      ctx.strokeStyle = isSelected ? "#ffffff" : (state.viewMode === "wire" ? baseColor : "rgba(255,255,255,0.22)");
+      ctx.lineWidth = isSelected ? 2.4 : (state.viewMode === "wire" ? 1.6 : 0.9);
+
+      EDGES.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(proj[a].sx, proj[a].sy);
+        ctx.lineTo(proj[b].sx, proj[b].sy);
+        ctx.stroke();
+      });
+
+      // Rótulo central da peça
+      const mid = proj.reduce((acc, p) => ({ sx: acc.sx + p.sx / 8, sy: acc.sy + p.sy / 8 }), { sx: 0, sy: 0 });
+      ctx.font = isSelected ? "bold 11px sans-serif" : "10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = isSelected ? "#ffffff" : "#d8eeff";
+      ctx.fillText(piece.name, mid.sx, mid.sy);
+    });
+
+    // Atualiza métricas HUD
+    let totalAreaM2 = 0;
+    state.pieces.forEach(p => {
+      const hM = (Number(p.h) || 0) / 1000;
+      const wM = (Number(p.w) || 0) / 1000;
+      totalAreaM2 += hM * wM;
+    });
+    document.getElementById("hudMetrics").textContent =
+      `${state.pieces.length} peça(s) • ~${totalAreaM2.toFixed(2)} m² MDF`;
   }
 
   /* =========================================================
-     RENDERIZAÇÃO DA INTERFACE & QUESTÕES
+     CONTROLE DE TOQUE / MOUSE NA CÂMERA 3D
      ========================================================= */
-  function getCurrentList() {
-    return QUESTIONS[state.diff] || QUESTIONS.facil;
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let movedDist = 0;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    movedDist = 0;
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    movedDist += Math.hypot(dx, dy);
+
+    state.cam.rotY += dx * 0.008;
+    state.cam.rotX = Math.max(-1.3, Math.min(1.3, state.cam.rotX + dy * 0.008));
+    drawScene();
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (dragging && movedDist < 6) {
+      // Toque simples alterna seleção de peça
+      if (state.pieces.length > 0) {
+        const curIdx = state.pieces.findIndex(p => p.id === state.selectedId);
+        const nextIdx = (curIdx + 1) % state.pieces.length;
+        state.selectedId = state.pieces[nextIdx].id;
+        renderPiecesList();
+        drawScene();
+      }
+    }
+    dragging = false;
+    saveState();
+  });
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    state.cam.zoom = Math.max(0.25, Math.min(2.2, state.cam.zoom + (e.deltaY > 0 ? -0.08 : 0.08)));
+    drawScene();
+    saveState();
+  }, { passive: false });
+
+  /* =========================================================
+     INTERFACE: FORMULÁRIO, CORES E LISTA DE PEÇAS
+     ========================================================= */
+  const elName = document.getElementById("pName");
+  const elTexture = document.getElementById("pTexture");
+  const elHeight = document.getElementById("pHeight");
+  const elWidth = document.getElementById("pWidth");
+  const elThick = document.getElementById("pThick");
+  const elParent = document.getElementById("pParent");
+  const elSide = document.getElementById("pSide");
+  const elPicker = document.getElementById("pColorPicker");
+  const elColorText = document.getElementById("pColorText");
+  const elColorNote = document.getElementById("colorNote");
+
+  function syncColorFromText() {
+    const res = sanitizeColorInput(elColorText.value);
+    elPicker.value = res.hex;
+    elColorNote.textContent = res.note;
+    return res.hex;
   }
 
-  function getCurrentIndex() {
-    const list = getCurrentList();
-    let idx = state.index[state.diff] || 0;
-    if (idx < 0) idx = 0;
-    if (idx >= list.length) idx = list.length - 1;
-    state.index[state.diff] = idx;
-    return idx;
-  }
+  elPicker.addEventListener("input", () => {
+    elColorText.value = elPicker.value;
+    elColorNote.textContent = "";
+  });
 
-  function updateCounters() {
-    const ansMap = state.answers[state.diff] || {};
-    let ok = 0, err = 0;
-    Object.values(ansMap).forEach(entry => {
-      if (entry.correct) ok++;
-      else err++;
+  elColorText.addEventListener("input", () => {
+    syncColorFromText();
+  });
+
+  function refreshParentSelect(excludeId) {
+    elParent.innerHTML = "";
+    const optNone = document.createElement("option");
+    optNone.value = "";
+    optNone.textContent = "Nenhuma (Origem do Móvel)";
+    elParent.appendChild(optNone);
+
+    state.pieces.forEach(p => {
+      if (p.id === excludeId) return;
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.name} (${p.h}×${p.w}×${p.t}mm)`;
+      elParent.appendChild(opt);
     });
-    document.getElementById("statOk").textContent = ok;
-    document.getElementById("statErr").textContent = err;
-    document.getElementById("statStreak").textContent = state.streak;
   }
 
-  function renderTrack() {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    const ansMap = state.answers[state.diff] || {};
+  function resetFormToCreate() {
+    state.editingId = null;
+    document.getElementById("editorTitle").textContent = "➕ Criar Nova Peça (Encaixe em 90°)";
+    document.getElementById("editingBadge").textContent = "Modo Criação";
+    document.getElementById("btnSavePiece").textContent = "💾 Adicionar Peça em 90°";
+    document.getElementById("btnCancelEdit").style.display = "none";
 
-    const diffLabel = state.diff === "facil" ? "Fácil" : (state.diff === "medio" ? "Médio" : "Difícil (Concurso)");
-    document.getElementById("trackTitle").textContent = `Sequência — Nível ${diffLabel}`;
-    document.getElementById("trackCounter").textContent = `${idx + 1} / ${list.length}`;
+    const nextNum = state.pieces.length + 1;
+    elName.value = `Peça ${nextNum}`;
+    elHeight.value = 600;
+    elWidth.value = 350;
+    elThick.value = 15;
+    elTexture.value = "none";
+    elColorText.value = "#00e5ff";
+    elPicker.value = "#00e5ff";
+    elColorNote.textContent = "";
 
-    const container = document.getElementById("trackNodes");
+    refreshParentSelect(null);
+    if (state.pieces.length > 0) {
+      elParent.value = state.pieces[0].id;
+      elSide.value = "right";
+    } else {
+      elParent.value = "";
+      elSide.value = "none";
+    }
+  }
+
+  function startEditPiece(piece) {
+    state.editingId = piece.id;
+    state.selectedId = piece.id;
+    document.getElementById("editorTitle").textContent = `✏️ Editando: ${piece.name}`;
+    document.getElementById("editingBadge").textContent = "Modo Edição";
+    document.getElementById("btnSavePiece").textContent = "💾 Salvar Alterações";
+    document.getElementById("btnCancelEdit").style.display = "inline-flex";
+
+    elName.value = piece.name;
+    elHeight.value = piece.h;
+    elWidth.value = piece.w;
+    elThick.value = piece.t;
+    elTexture.value = piece.texture || "none";
+    elColorText.value = piece.color || "#00e5ff";
+    elPicker.value = sanitizeColorInput(piece.color || "#00e5ff").hex;
+    elColorNote.textContent = "";
+
+    refreshParentSelect(piece.id);
+    elParent.value = piece.parentId || "";
+    elSide.value = piece.side || "none";
+
+    renderPiecesList();
+    drawScene();
+  }
+
+  document.getElementById("btnSavePiece").addEventListener("click", () => {
+    const name = (elName.value || "").trim() || `Peça ${state.pieces.length + 1}`;
+    const h = Math.max(10, Number(elHeight.value) || 100);
+    const w = Math.max(10, Number(elWidth.value) || 100);
+    const t = Math.max(3, Number(elThick.value) || 15);
+    const cleanHex = syncColorFromText();
+    const texture = elTexture.value;
+    const parentId = elParent.value || null;
+    const side = parentId ? (elSide.value === "none" ? "right" : elSide.value) : "none";
+
+    if (state.editingId) {
+      const target = state.pieces.find(p => p.id === state.editingId);
+      if (target) {
+        target.name = name;
+        target.h = h;
+        target.w = w;
+        target.t = t;
+        target.color = cleanHex;
+        target.texture = texture;
+        target.parentId = parentId;
+        target.side = side;
+      }
+      resetFormToCreate();
+    } else {
+      const newPiece = {
+        id: uid(),
+        name,
+        h,
+        w,
+        t,
+        color: cleanHex,
+        texture,
+        parentId,
+        side
+      };
+      state.pieces.push(newPiece);
+      state.selectedId = newPiece.id;
+      elName.value = `Peça ${state.pieces.length + 1}`;
+    }
+
+    saveState();
+    renderPiecesList();
+    drawScene();
+  });
+
+  document.getElementById("btnCancelEdit").addEventListener("click", resetFormToCreate);
+  document.getElementById("btnNewPiece").addEventListener("click", resetFormToCreate);
+
+  document.getElementById("btnClearAll").addEventListener("click", () => {
+    state.pieces = [];
+    state.selectedId = null;
+    resetFormToCreate();
+    saveState();
+    renderPiecesList();
+    drawScene();
+  });
+
+  function renderPiecesList() {
+    const container = document.getElementById("piecesList");
+    document.getElementById("pieceCountLabel").textContent = `${state.pieces.length} peça(s)`;
     container.innerHTML = "";
 
-    list.forEach((_, i) => {
-      const btn = document.createElement("button");
-      btn.className = "node-btn";
-      btn.textContent = i + 1;
-      if (i === idx) btn.classList.add("current");
-      if (ansMap[i]) {
-        btn.classList.add(ansMap[i].correct ? "done-ok" : "done-err");
-      }
-      btn.addEventListener("click", () => {
-        sfxClick();
-        state.index[state.diff] = i;
-        saveState();
-        renderQuestion();
-      });
-      container.appendChild(btn);
-    });
-  }
+    const byId = new Map();
+    state.pieces.forEach(p => byId.set(p.id, p));
 
-  function renderQuestion() {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    const q = list[idx];
-    const ansMap = state.answers[state.diff] || {};
-    const saved = ansMap[idx];
-
-    renderTrack();
-    updateCounters();
-
-    document.getElementById("qTopic").textContent = q.topic;
-    document.getElementById("qProp").textContent = q.prop;
-    document.getElementById("qText").textContent = q.text;
-    document.getElementById("qExpr").textContent = q.expr;
-
-    const formulaBox = document.getElementById("formulaBox");
-    const hintBox = document.getElementById("hintBox");
-    const feedbackBox = document.getElementById("feedbackBox");
-
-    formulaBox.classList.remove("visible");
-    hintBox.classList.remove("visible");
-    formulaBox.innerHTML = `<strong>📘 Fórmula / Regra:</strong> ${q.formula}`;
-    hintBox.innerHTML = `<strong>💡 Dica:</strong> ${q.hint}`;
-
-    const grid = document.getElementById("optionsGrid");
-    grid.innerHTML = "";
-    const letters = ["A", "B", "C", "D"];
-
-    q.options.forEach((optText, optIdx) => {
-      const btn = document.createElement("button");
-      btn.className = "opt-btn";
-      btn.innerHTML = `<span class="opt-letter">${letters[optIdx]}</span><span>${optText}</span>`;
-
-      if (saved) {
-        if (optIdx === q.ans) btn.classList.add("correct");
-        else if (optIdx === saved.chosen && !saved.correct) btn.classList.add("wrong");
-      }
-
-      btn.addEventListener("click", () => handleAnswer(optIdx));
-      grid.appendChild(btn);
-    });
-
-    if (saved) {
-      feedbackBox.classList.add("visible");
-      if (saved.correct) {
-        feedbackBox.innerHTML = `✅ <strong>Correto!</strong> ${q.explain}`;
-        setBotExpression("happy", "CONCLUÍDA", "Você já dominou esta questão! Avance ou revise outra etapa.");
-      } else {
-        feedbackBox.innerHTML = `❌ <strong>Revisão:</strong> ${q.explain}`;
-        setBotExpression("thinking", "REVISÃO", "Você pode tentar responder novamente ou avançar para a próxima.");
-      }
-    } else {
-      feedbackBox.classList.remove("visible");
-      setBotExpression("idle", "ATENTO", "Analise a propriedade acima e selecione a alternativa correta.");
+    if (state.pieces.length === 0) {
+      container.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Nenhuma peça adicionada ainda. Crie uma peça acima ou carregue uma receita de móvel.</div>`;
+      return;
     }
 
-    document.getElementById("btnPrev").disabled = (idx === 0);
-    document.getElementById("btnNext").disabled = (idx === list.length - 1);
-  }
+    state.pieces.forEach(piece => {
+      const card = document.createElement("div");
+      card.className = "piece-item" + (piece.id === state.selectedId ? " selected" : "");
 
-  function handleAnswer(chosenIdx) {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    const q = list[idx];
-    const isCorrect = (chosenIdx === q.ans);
+      const parentObj = piece.parentId ? byId.get(piece.parentId) : null;
+      const sideLabel = (SIDES.find(s => s.value === piece.side) || SIDES[0]).label;
+      const texLabel = (TEXTURES.find(tx => tx.value === piece.texture) || TEXTURES[0]).label;
 
-    state.answers[state.diff][idx] = {
-      chosen: chosenIdx,
-      correct: isCorrect
-    };
-
-    if (isCorrect) {
-      state.streak += 1;
-      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-      sfxOk();
-    } else {
-      state.streak = 0;
-      sfxErr();
-    }
-
-    saveState();
-
-    // Atualiza visual das opções
-    const buttons = document.querySelectorAll("#optionsGrid .opt-btn");
-    buttons.forEach((b, i) => {
-      b.classList.remove("correct", "wrong");
-      if (i === q.ans) b.classList.add("correct");
-      else if (i === chosenIdx && !isCorrect) b.classList.add("wrong");
-    });
-
-    const feedbackBox = document.getElementById("feedbackBox");
-    feedbackBox.classList.add("visible");
-
-    if (isCorrect) {
-      feedbackBox.innerHTML = `✅ <strong>Excelente!</strong> ${q.explain}`;
-      if (state.streak >= 3) {
-        setBotExpression("streak", `COMBO ${state.streak}x!`, `Incrível! ${state.streak} acertos seguidos! Continue avançando na trilha.`);
-      } else {
-        setBotExpression("happy", "ACERTOU!", "Propriedade aplicada com precisão! Clique em Próxima Questão.");
-      }
-    } else {
-      feedbackBox.innerHTML = `❌ <strong>Quase lá!</strong> ${q.explain}`;
-      setBotExpression("error", "OPS!", "Veja a resolução explicada abaixo e tente de novo se quiser!");
-    }
-
-    renderTrack();
-    updateCounters();
-  }
-
-  /* =========================================================
-     PAINEL DE ANÁLISE DE DESEMPENHO
-     ========================================================= */
-  function openStatsModal() {
-    const list = getCurrentList();
-    const ansMap = state.answers[state.diff] || {};
-    const keys = Object.keys(ansMap);
-    const total = keys.length;
-    let ok = 0;
-
-    const topicBars = document.getElementById("topicBars");
-    const reviewList = document.getElementById("reviewList");
-    topicBars.innerHTML = "";
-    reviewList.innerHTML = "";
-
-    const errors = [];
-
-    list.forEach((q, i) => {
-      const rec = ansMap[i];
-      const pct = rec ? (rec.correct ? 100 : 0) : 0;
-      if (rec && rec.correct) ok++;
-      if (rec && !rec.correct) errors.push({ idx: i, q });
-
-      const row = document.createElement("div");
-      row.className = "bar-row";
-      row.innerHTML = `
-        <div class="bar-label">
-          <span>${q.topic}</span>
-          <span>${rec ? (rec.correct ? "✅ 100%" : "❌ 0%") : "⏳ Pendente"}</span>
-        </div>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${pct}%; background:${rec && !rec.correct ? '#ff5252' : 'var(--bot-color)'}"></div>
-        </div>
+      const top = document.createElement("div");
+      top.className = "piece-top";
+      top.innerHTML = `
+        <span class="piece-name">${piece.name}</span>
+        <span class="piece-dims">Alt ${piece.h} × Larg ${piece.w} × Esp ${piece.t} mm</span>
       `;
-      topicBars.appendChild(row);
-    });
 
-    const acc = total > 0 ? Math.round((ok / total) * 100) : 0;
-    document.getElementById("kpiAcc").textContent = `${acc}%`;
-    document.getElementById("kpiTotal").textContent = `${total}/${list.length}`;
-    document.getElementById("kpiBest").textContent = `${state.bestStreak}x`;
+      const attach = document.createElement("div");
+      attach.className = "piece-attach";
+      attach.textContent = parentObj
+        ? `Encaixe 90° em "${parentObj.name}" → ${sideLabel} | ${texLabel}`
+        : `Posição Base na Origem | ${texLabel}`;
 
-    if (errors.length === 0) {
-      reviewList.innerHTML = `<div style="font-size:0.82rem; opacity:0.85;">Nenhum erro registrado neste nível até agora!</div>`;
-    } else {
-      errors.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "review-item";
-        div.innerHTML = `
-          <span><strong>Q${item.idx + 1}:</strong> ${item.q.topic} (${item.q.prop})</span>
-          <button class="icon-btn">Revisar</button>
-        `;
-        div.querySelector("button").addEventListener("click", () => {
-          document.getElementById("statsModal").classList.remove("open");
-          state.index[state.diff] = item.idx;
-          saveState();
-          renderQuestion();
-        });
-        reviewList.appendChild(div);
+      const controls = document.createElement("div");
+      controls.className = "piece-controls";
+
+      // Box de cor direto no cartão da peça
+      const cPicker = document.createElement("input");
+      cPicker.type = "color";
+      cPicker.value = sanitizeColorInput(piece.color).hex;
+      cPicker.title = "Escolher cor com o dedo";
+
+      const cInput = document.createElement("input");
+      cInput.type = "text";
+      cInput.value = piece.color || "#00e5ff";
+      cInput.style.width = "88px";
+      cInput.style.background = "#06080b";
+      cInput.style.color = "#eef8ff";
+      cInput.style.border = "1px solid var(--line)";
+      cInput.style.borderRadius = "8px";
+      cInput.style.padding = "4px 6px";
+      cInput.style.fontFamily = "monospace";
+      cInput.style.fontSize = "0.75rem";
+
+      cPicker.addEventListener("input", () => {
+        piece.color = cPicker.value;
+        cInput.value = cPicker.value;
+        saveState();
+        drawScene();
       });
-    }
 
-    document.getElementById("statsModal").classList.add("open");
+      cInput.addEventListener("change", () => {
+        const res = sanitizeColorInput(cInput.value);
+        piece.color = res.hex;
+        cPicker.value = res.hex;
+        cInput.value = res.hex;
+        saveState();
+        drawScene();
+      });
+
+      // Seletor rápido de lado em 90°
+      const sideSel = document.createElement("select");
+      SIDES.forEach(s => {
+        const o = document.createElement("option");
+        o.value = s.value;
+        o.textContent = s.label;
+        if (s.value === piece.side) o.selected = true;
+        sideSel.appendChild(o);
+      });
+      sideSel.addEventListener("change", () => {
+        piece.side = sideSel.value;
+        if (piece.side === "none") piece.parentId = null;
+        else if (!piece.parentId) {
+          const other = state.pieces.find(o => o.id !== piece.id);
+          if (other) piece.parentId = other.id;
+        }
+        saveState();
+        renderPiecesList();
+        drawScene();
+      });
+
+      const btnEdit = document.createElement("button");
+      btnEdit.className = "btn";
+      btnEdit.textContent = "✏️ Editar";
+      btnEdit.addEventListener("click", () => startEditPiece(piece));
+
+      const btnDel = document.createElement("button");
+      btnDel.className = "btn danger";
+      btnDel.textContent = "✕";
+      btnDel.addEventListener("click", () => {
+        state.pieces = state.pieces.filter(p => p.id !== piece.id);
+        state.pieces.forEach(p => {
+          if (p.parentId === piece.id) {
+            p.parentId = null;
+            p.side = "none";
+          }
+        });
+        if (state.selectedId === piece.id) state.selectedId = null;
+        refreshParentSelect(state.editingId);
+        saveState();
+        renderPiecesList();
+        drawScene();
+      });
+
+      controls.appendChild(cPicker);
+      controls.appendChild(cInput);
+      controls.appendChild(sideSel);
+      controls.appendChild(btnEdit);
+      controls.appendChild(btnDel);
+
+      card.appendChild(top);
+      card.appendChild(attach);
+      card.appendChild(controls);
+
+      card.addEventListener("click", (ev) => {
+        if (ev.target.tagName === "BUTTON" || ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") return;
+        state.selectedId = piece.id;
+        renderPiecesList();
+        drawScene();
+      });
+
+      container.appendChild(card);
+    });
   }
 
   /* =========================================================
-     EVENTOS DE INTERFACE
+     MODO SÓLIDO VS TRAÇADO EM LINHA & CÂMERA
      ========================================================= */
-  document.querySelectorAll(".diff-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      sfxClick();
-      document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      state.diff = btn.dataset.diff;
-      saveState();
-      renderQuestion();
-    });
+  const btnSolid = document.getElementById("modeSolid");
+  const btnWire = document.getElementById("modeWire");
+
+  btnSolid.addEventListener("click", () => {
+    state.viewMode = "solid";
+    btnSolid.classList.add("active");
+    btnWire.classList.remove("active");
+    saveState();
+    drawScene();
   });
 
-  document.getElementById("btnPrev").addEventListener("click", () => {
-    const idx = getCurrentIndex();
-    if (idx > 0) {
-      sfxClick();
-      state.index[state.diff] = idx - 1;
-      saveState();
-      renderQuestion();
-    }
+  btnWire.addEventListener("click", () => {
+    state.viewMode = "wire";
+    btnWire.classList.add("active");
+    btnSolid.classList.remove("active");
+    saveState();
+    drawScene();
   });
 
-  document.getElementById("btnNext").addEventListener("click", () => {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    if (idx < list.length - 1) {
-      sfxClick();
-      state.index[state.diff] = idx + 1;
-      saveState();
-      renderQuestion();
-    }
-  });
-
-  document.getElementById("btnFormula").addEventListener("click", () => {
-    sfxClick();
-    document.getElementById("formulaBox").classList.toggle("visible");
-    setBotExpression("thinking", "FÓRMULA ATIVA", "Observe a regra matemática aplicada nesta questão.");
-  });
-
-  document.getElementById("btnHint").addEventListener("click", () => {
-    sfxClick();
-    document.getElementById("hintBox").classList.toggle("visible");
-    setBotExpression("thinking", "PISTA ATIVA", "Siga o passo a passo da dica para resolver com facilidade!");
-  });
-
-  document.getElementById("btnSound").addEventListener("click", () => {
-    state.sound = !state.sound;
-    document.getElementById("btnSound").textContent = state.sound ? "🔊 Som" : "🔇 Mudo";
-    if (state.sound) sfxClick();
+  document.getElementById("zoomIn").addEventListener("click", () => {
+    state.cam.zoom = Math.min(2.2, state.cam.zoom + 0.14);
+    drawScene();
     saveState();
   });
 
-  // Modal de Cores
-  document.getElementById("btnColors").addEventListener("click", () => {
-    sfxClick();
-    document.getElementById("colorModal").classList.add("open");
-  });
-
-  document.getElementById("closeColorModal").addEventListener("click", () => {
-    document.getElementById("colorModal").classList.remove("open");
-  });
-
-  ["pickBot", "pickLine", "pickText"].forEach(id => {
-    document.getElementById(id).addEventListener("input", (e) => {
-      if (id === "pickBot") state.colors.bot = e.target.value;
-      if (id === "pickLine") state.colors.line = e.target.value;
-      if (id === "pickText") state.colors.text = e.target.value;
-      applyColors();
-      saveState();
-    });
-  });
-
-  document.querySelectorAll(".preset-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      sfxClick();
-      const [bot, line, text] = btn.dataset.preset.split("|");
-      state.colors = { bot, line, text };
-      applyColors();
-      saveState();
-    });
-  });
-
-  // Modal de Desempenho
-  document.getElementById("btnStats").addEventListener("click", () => {
-    sfxClick();
-    openStatsModal();
-  });
-
-  document.getElementById("closeStatsModal").addEventListener("click", () => {
-    document.getElementById("statsModal").classList.remove("open");
-  });
-
-  document.getElementById("btnResetStats").addEventListener("click", () => {
-    state.answers[state.diff] = {};
-    state.index[state.diff] = 0;
-    state.streak = 0;
+  document.getElementById("zoomOut").addEventListener("click", () => {
+    state.cam.zoom = Math.max(0.25, state.cam.zoom - 0.14);
+    drawScene();
     saveState();
-    openStatsModal();
-    renderQuestion();
   });
+
+  document.getElementById("camReset").addEventListener("click", () => {
+    state.cam = { rotX: 0.48, rotY: -0.62, zoom: 0.72, panX: 0, panY: 0 };
+    drawScene();
+    saveState();
+  });
+
+  /* =========================================================
+     RECEITA / IMPORTADOR DE MÓVEL
+     ========================================================= */
+  const PRESETS = {
+    shelf: [
+      "Lateral Esquerda | 1500x320x15 | #c8965a | - | none | carvalho",
+      "Lateral Direita | 1500x320x15 | #c8965a | Lateral Esquerda | right | carvalho",
+      "Base Estante | 15x305x770 | #00e5ff | Lateral Esquerda | bottom | none",
+      "Prateleira Meio | 15x305x770 | #00e5ff | Lateral Esquerda | right | none",
+      "Topo Estante | 15x305x770 | #00e5ff | Lateral Esquerda | top | none"
+    ].join("\n"),
+    shoe: [
+      "Lateral Esq Sapateira | 650x340x15 | #8d5828 | - | none | nogueira",
+      "Lateral Dir Sapateira | 650x340x15 | #8d5828 | Lateral Esq Sapateira | right | nogueira",
+      "Base Sapateira | 15x325x670 | #ffb300 | Lateral Esq Sapateira | bottom | none",
+      "Tampo Assento | 18x340x700 | #f4f6f8 | Lateral Esq Sapateira | top | branco_tx"
+    ].join("\n"),
+    rack: [
+      "Painel Base Rack | 15x400x1400 | #181a1f | - | none | preto_tx",
+      "Lateral Esq Rack | 420x400x15 | #b5814b | Painel Base Rack | left | freijo",
+      "Lateral Dir Rack | 420x400x15 | #b5814b | Painel Base Rack | right | freijo",
+      "Tampo Superior Rack | 18x400x1430 | #00e5ff | Painel Base Rack | top | none"
+    ].join("\n")
+  };
+
+  const recipeModal = document.getElementById("recipeModal");
+  const recipeInput = document.getElementById("recipeInput");
+
+  document.getElementById("btnOpenRecipe").addEventListener("click", () => {
+    if (!recipeInput.value.trim()) recipeInput.value = PRESETS.shelf;
+    recipeModal.classList.add("open");
+  });
+
+  document.getElementById("btnCloseRecipe").addEventListener("click", () => {
+    recipeModal.classList.remove("open");
+  });
+
+  document.getElementById("loadShelf").addEventListener("click", () => { recipeInput.value = PRESETS.shelf; });
+  document.getElementById("loadShoe").addEventListener("click", () => { recipeInput.value = PRESETS.shoe; });
+  document.getElementById("loadRack").addEventListener("click", () => { recipeInput.value = PRESETS.rack; });
+
+  document.getElementById("btnApplyRecipe").addEventListener("click", () => {
+    const lines = recipeInput.value.split("\n").map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+
+    const newPieces = [];
+    const nameToId = new Map();
+
+    lines.forEach((line, idx) => {
+      const parts = line.split("|").map(s => s.trim());
+      const name = parts[0] || `Peça ${idx + 1}`;
+      const dimsMatch = (parts[1] || "600x350x15").match(/(\d+(?:[.,]\d+)?)\s*[xX*]\s*(\d+(?:[.,]\d+)?)\s*[xX*]\s*(\d+(?:[.,]\d+)?)/);
+      const h = dimsMatch ? Math.max(10, Number(dimsMatch[1].replace(",", "."))) : 600;
+      const w = dimsMatch ? Math.max(10, Number(dimsMatch[2].replace(",", "."))) : 350;
+      const t = dimsMatch ? Math.max(3, Number(dimsMatch[3].replace(",", "."))) : 15;
+
+      const color = sanitizeColorInput(parts[2] || "#00e5ff").hex;
+      const refName = (parts[3] || "").trim();
+      const sideRaw = (parts[4] || "none").toLowerCase().trim();
+      const validSide = SIDES.some(s => s.value === sideRaw) ? sideRaw : "none";
+      const texRaw = (parts[5] || "none").toLowerCase().trim();
+      const validTex = TEXTURES.some(tx => tx.value === texRaw) ? texRaw : "none";
+
+      const id = uid();
+      nameToId.set(name.toLowerCase(), id);
+
+      let parentId = null;
+      if (refName && refName !== "-" && refName.toLowerCase() !== "nenhuma") {
+        parentId = nameToId.get(refName.toLowerCase()) || (newPieces[0] ? newPieces[0].id : null);
+      }
+
+      newPieces.push({
+        id,
+        name,
+        h,
+        w,
+        t,
+        color,
+        texture: validTex,
+        parentId,
+        side: parentId ? (validSide === "none" ? "right" : validSide) : "none"
+      });
+    });
+
+    state.pieces = newPieces;
+    state.selectedId = newPieces[0] ? newPieces[0].id : null;
+    resetFormToCreate();
+    saveState();
+    renderPiecesList();
+    drawScene();
+    recipeModal.classList.remove("open");
+  });
+
+  window.addEventListener("resize", drawScene);
 
   // Inicialização
   loadState();
-  applyColors();
-  document.getElementById("btnSound").textContent = state.sound ? "🔊 Som" : "🔇 Mudo";
-  document.querySelectorAll(".diff-btn").forEach(b => {
-    b.classList.toggle("selected", b.dataset.diff === state.diff);
-  });
-  renderQuestion();
-  requestAnimationFrame(renderBot);
+  if (state.viewMode === "wire") {
+    btnWire.classList.add("active");
+    btnSolid.classList.remove("active");
+  }
+  refreshParentSelect(null);
+  resetFormToCreate();
+  renderPiecesList();
+  drawScene();
 })();
 </script>
 </body>
