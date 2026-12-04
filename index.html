@@ -44,7 +44,6 @@
     gap: 12px;
   }
 
-  /* Cabeçalho */
   .topbar {
     display: flex;
     flex-wrap: wrap;
@@ -111,15 +110,14 @@
 
   .btn.active, .btn.primary {
     border-color: var(--accent);
-    background: rgba(0, 229, 255, 0.12);
+    background: rgba(0, 229, 255, 0.14);
   }
 
   .btn.danger {
-    border-color: rgba(255, 82, 82, 0.4);
+    border-color: rgba(255, 82, 82, 0.45);
     color: #ffa4a4;
   }
 
-  /* Palco 3D */
   .stage-card {
     background: #000000;
     border: 1.5px solid var(--line);
@@ -138,22 +136,17 @@
     gap: 6px;
   }
 
-  .mode-group {
-    display: flex;
-    gap: 6px;
-  }
-
-  .cam-group {
+  .mode-group, .cam-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
   }
 
   .canvas-wrap {
     position: relative;
     width: 100%;
-    height: 380px;
-    min-height: 280px;
+    height: 390px;
+    min-height: 290px;
     border-radius: 12px;
     overflow: hidden;
     border: 1.5px solid var(--line);
@@ -177,10 +170,10 @@
     left: 10px;
     bottom: 10px;
     background: rgba(0, 0, 0, 0.82);
-    border: 1.5px solid var(--line);
+    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 5px 8px;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--muted);
     pointer-events: none;
   }
@@ -190,7 +183,7 @@
     right: 10px;
     top: 10px;
     background: rgba(0, 0, 0, 0.85);
-    border: 1.5px solid var(--line);
+    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 5px 8px;
     font-size: 0.72rem;
@@ -199,8 +192,21 @@
     pointer-events: none;
   }
 
-  /* Editor de Peças */
-  .editor-card {
+  .hud-selected {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    color: #ffffff;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  .editor-card, .pieces-card {
     background: var(--panel);
     border: 1.5px solid var(--line);
     border-radius: 16px;
@@ -251,7 +257,7 @@
   }
 
   .field label {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--muted);
     font-weight: 700;
   }
@@ -313,17 +319,6 @@
     gap: 8px;
   }
 
-  /* Lista de Peças */
-  .pieces-card {
-    background: var(--panel);
-    border: 1.5px solid var(--line);
-    border-radius: 16px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
   .piece-item {
     background: var(--panel-2);
     border: 1.5px solid var(--line);
@@ -331,12 +326,12 @@
     padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
   .piece-item.selected {
     border-color: var(--accent);
-    box-shadow: 0 0 8px rgba(0, 229, 255, 0.15);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.16);
   }
 
   .piece-top {
@@ -382,7 +377,6 @@
     font-size: 0.78rem;
   }
 
-  /* Modais */
   .modal-bg {
     position: fixed;
     inset: 0;
@@ -429,7 +423,7 @@
       <div class="brand-cube"></div>
       <div>
         <h1>MARCENARIA 3D • 90°</h1>
-        <small>MDF, Texturas, Traçado em Linha & Orientação de Caixa</small>
+        <small>Laterais em Pé, Prateleiras Deitadas & Fundo Cobrindo</small>
       </div>
     </div>
     <div class="top-btns">
@@ -439,28 +433,30 @@
     </div>
   </header>
 
-  <!-- Visualização 3D -->
+  <!-- Palco 3D -->
   <section class="stage-card">
     <div class="stage-toolbar">
       <div class="mode-group">
         <button class="btn active" id="modeSolid">🪵 MDF Sólido / Textura</button>
         <button class="btn" id="modeWire">📐 Traçado em Linha</button>
+        <button class="btn" id="toggleLabels">🏷️ Nomes: OFF</button>
       </div>
       <div class="cam-group">
         <button class="btn" id="zoomIn">＋</button>
         <button class="btn" id="zoomOut">－</button>
-        <button class="btn" id="camReset">🎯 Reset</button>
+        <button class="btn" id="camReset">🎯 Centralizar</button>
       </div>
     </div>
 
     <div class="canvas-wrap">
       <canvas id="view3d"></canvas>
+      <div class="hud-selected" id="hudSelected">Peça: Nenhuma</div>
       <div class="hud-metrics" id="hudMetrics">0 peças • 0,00 m² MDF</div>
-      <div class="hud-badge">Arraste para girar • Pinça/botões para zoom • Toque na peça para selecionar</div>
+      <div class="hud-badge">Arraste para girar • Toque para alternar peça</div>
     </div>
   </section>
 
-  <!-- Formulário de Peça e Encaixe em 90° -->
+  <!-- Formulário de Peça -->
   <section class="editor-card">
     <div class="card-title">
       <span id="editorTitle">➕ Criar Nova Peça (Encaixe em 90°)</span>
@@ -470,29 +466,29 @@
     <div class="grid-2">
       <div class="field">
         <label for="pName">Nome da Peça</label>
-        <input type="text" id="pName" placeholder="Ex: Lateral Esquerda, Prateleira 1..." value="Peça 1" />
+        <input type="text" id="pName" placeholder="Ex: Prateleira 1, Lateral Dir, Fundo..." value="Peça 1" />
       </div>
       <div class="field">
         <label for="pTexture">Textura MDF (ou Sem Textura)</label>
         <select id="pTexture">
           <option value="none">Sem Textura (Apenas Cor / Código)</option>
-          <option value="carvalho">Carvalho Natural (Veios)</option>
+          <option value="carvalho">Carvalho Natural</option>
           <option value="freijo">Freijó Amadeirado</option>
           <option value="nogueira">Nogueira Escura</option>
-          <option value="branco_tx">Branco TX Acetinado</option>
-          <option value="preto_tx">Preto TX Fosco</option>
+          <option value="branco_tx">Branco TX</option>
+          <option value="preto_tx">Preto TX</option>
         </select>
       </div>
     </div>
 
     <div class="grid-3">
       <div class="field">
-        <label for="pHeight">Altura da peça original (mm)</label>
-        <input type="number" id="pHeight" min="5" max="4000" step="1" value="1500" />
+        <label for="pHeight">Medida 1: Altura / Vão (mm)</label>
+        <input type="number" id="pHeight" min="3" max="4000" step="1" value="650" />
       </div>
       <div class="field">
-        <label for="pWidth">Largura da peça original (mm)</label>
-        <input type="number" id="pWidth" min="5" max="4000" step="1" value="320" />
+        <label for="pWidth">Medida 2: Profundidade / Largura (mm)</label>
+        <input type="number" id="pWidth" min="3" max="4000" step="1" value="340" />
       </div>
       <div class="field">
         <label for="pThick">Espessura MDF (mm)</label>
@@ -506,20 +502,21 @@
         <select id="pParent"></select>
       </div>
       <div class="field">
-        <label for="pSide">Lado de Encaixe (90°)</label>
+        <label for="pSide">Posição / Encaixe (90°)</label>
         <select id="pSide">
-          <option value="none">Livre na Origem (Móvel)</option>
-          <option value="right">Lado Direito (90°)</option>
-          <option value="left">Lado Esquerdo (90°)</option>
-          <option value="top">Topo / Cima (90°)</option>
-          <option value="bottom">Base / Baixo (90°)</option>
-          <option value="back">Fundo / Trás (90°)</option>
-          <option value="front">Frente (90°)</option>
+          <option value="none">Lateral Esquerda em Pé (Origem)</option>
+          <option value="right">Lateral Direita em Pé (90°)</option>
+          <option value="left">Lateral Esquerda Extra em Pé</option>
+          <option value="bottom">Base Deitada Retangular (90°)</option>
+          <option value="shelf">Prateleira Deitada Retangular (90°)</option>
+          <option value="top">Topo Deitado Retangular (90°)</option>
+          <option value="back">Fundo Cobrindo Atrás (90°)</option>
+          <option value="front">Frente / Porta (90°)</option>
         </select>
       </div>
       <div class="field">
-        <label for="pOffset">Deslocamento / Vão (mm)</label>
-        <input type="number" id="pOffset" placeholder="Distância" value="0" />
+        <label for="pOffset">Altura da Prateleira / Vão (mm)</label>
+        <input type="number" id="pOffset" placeholder="Ex: 220 para prateleira" value="0" />
       </div>
       <div class="field">
         <label for="pColorText">Cor / Código Hex (Box Editável)</label>
@@ -537,7 +534,7 @@
     </div>
   </section>
 
-  <!-- Lista de Peças Montadas -->
+  <!-- Lista de Peças -->
   <section class="pieces-card">
     <div class="card-title">
       <span>🧱 Peças do Móvel & Posicionamento</span>
@@ -547,23 +544,23 @@
   </section>
 </div>
 
-<!-- Modal Receita / Móvel -->
+<!-- Modal Receita -->
 <div class="modal-bg" id="recipeModal">
   <div class="modal-box">
     <div class="card-title">
       <span>📋 Receita do Móvel / Importar Peças</span>
       <button class="btn" id="btnCloseRecipe">✕ Fechar</button>
     </div>
-    <p style="margin:0; font-size:0.75rem; color:var(--muted); line-height:1.45;">
-      Escolha um dos móveis prontos abaixo para testar o encaixe automático a 90° de imediato, ou insira sua própria lista:
+    <p style="margin:0; font-size:0.76rem; color:var(--muted); line-height:1.45;">
+      Carregue um exemplo completo abaixo para ver as laterais em pé, as prateleiras deitadas retangulares e o fundo cobrindo tudo em 3D:
     </p>
     <div class="action-row">
-      <button class="btn" id="loadShelf">📚 Estante 5 Prateleiras</button>
-      <button class="btn" id="loadShoe">👟 Sapateira Baixa</button>
-      <button class="btn" id="loadRack">📺 Rack com Divisórias</button>
+      <button class="btn" id="loadShoe">👟 Sapateira c/ Fundo</button>
+      <button class="btn" id="loadShelf">📚 Estante 4 Prateleiras</button>
+      <button class="btn" id="loadRack">📺 Rack de TV</button>
     </div>
     <div class="field">
-      <label for="recipeInput">Formato: Nome | Altura x Largura x Espessura | #Cor | Referência | Lado | Deslocamento | Textura</label>
+      <label for="recipeInput">Formato: Nome | Medida1 | Medida2 | Espessura | #Cor | Tipo(none, right, bottom, shelf, top, back) | AlturaOuVao | Textura</label>
       <textarea id="recipeInput"></textarea>
     </div>
     <div class="action-row">
@@ -576,16 +573,17 @@
 (function() {
   "use strict";
 
-  const STORAGE_KEY = "marcenaria_3d_90_v2";
+  const STORAGE_KEY = "marcenaria_3d_90_v3";
 
   const SIDES = [
-    { value: "none", label: "Livre na Origem (Móvel)" },
-    { value: "right", label: "Lado Direito (90°)" },
-    { value: "left", label: "Lado Esquerdo (90°)" },
-    { value: "top", label: "Topo / Cima (90°)" },
-    { value: "bottom", label: "Base / Baixo (90°)" },
-    { value: "back", label: "Fundo / Trás (90°)" },
-    { value: "front", label: "Frente (90°)" }
+    { value: "none", label: "Lateral em Pé na Origem" },
+    { value: "right", label: "Lateral Direita em Pé (90°)" },
+    { value: "left", label: "Lateral Esquerda Extra em Pé" },
+    { value: "bottom", label: "Base Deitada Retangular (90°)" },
+    { value: "shelf", label: "Prateleira Deitada Retangular (90°)" },
+    { value: "top", label: "Topo Deitado Retangular (90°)" },
+    { value: "back", label: "Fundo Cobrindo Atrás (90°)" },
+    { value: "front", label: "Frente / Porta (90°)" }
   ];
 
   const TEXTURES = [
@@ -597,13 +595,8 @@
     { value: "preto_tx", label: "Preto TX" }
   ];
 
-  /* =========================================================
-     SANEAR CÓDIGO DE COR (SUPORTA #HEX E CÓDIGOS COMO #020fx929)
-     ========================================================= */
   function sanitizeColorInput(raw) {
-    if (!raw || typeof raw !== "string") {
-      return { hex: "#00e5ff", note: "" };
-    }
+    if (!raw || typeof raw !== "string") return { hex: "#00e5ff", note: "" };
     const trimmed = raw.trim();
     const strictHex = /^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.exec(trimmed);
     if (strictHex) {
@@ -611,86 +604,117 @@
       if (h.length === 3) h = h.split("").map(c => c + c).join("");
       return { hex: "#" + h.toLowerCase(), note: "" };
     }
-
     const hexChars = trimmed.replace(/[^0-9a-fA-F]/g, "");
     if (hexChars.length >= 6) {
       const h6 = hexChars.slice(0, 6).toLowerCase();
-      return {
-        hex: "#" + h6,
-        note: `Código "${trimmed}" interpretado como #${h6.toUpperCase()}`
-      };
+      return { hex: "#" + h6, note: `Código "${trimmed}" interpretado como #${h6.toUpperCase()}` };
     }
     if (hexChars.length > 0) {
       const padded = (hexChars + "000000").slice(0, 6).toLowerCase();
-      return {
-        hex: "#" + padded,
-        note: `Código "${trimmed}" completado para #${padded.toUpperCase()}`
-      };
+      return { hex: "#" + padded, note: `Código "${trimmed}" completado para #${padded.toUpperCase()}` };
     }
     return { hex: "#00e5ff", note: "Usando cor padrão" };
   }
 
   /* =========================================================
-     ESTADO INICIAL COM NOVAS LÓGICAS E CAMPO DE OFFSET
+     MÓVEL INICIAL: SAPATEIRA REALISTA COM LATERAIS EM PÉ,
+     PRATELEIRAS DEITADAS RETANGULARES E FUNDO COBRINDO
      ========================================================= */
   let state = {
     viewMode: "solid",
-    selectedId: null,
+    showLabels: false,
+    selectedId: "p_prat1",
     editingId: null,
     cam: {
-      rotX: 0.52,
-      rotY: -0.68,
-      zoom: 0.58,
+      rotX: 0.44,
+      rotY: -0.58,
+      zoom: 0.92,
       panX: 0,
       panY: 0
     },
     pieces: [
       {
-        id: "p_1",
+        id: "p_lat_esq",
         name: "Lateral Esquerda",
-        h: 1500,
-        w: 320,
+        h: 700,
+        w: 340,
         t: 15,
-        color: "#c8965a",
-        texture: "carvalho",
+        color: "#b5814b",
+        texture: "freijo",
         parentId: null,
         side: "none",
         offset: 0
       },
       {
-        id: "p_2",
-        name: "Lateral Direita",
-        h: 1500,
-        w: 320,
+        id: "p_base",
+        name: "Base Deitada",
+        h: 850,
+        w: 340,
         t: 15,
-        color: "#c8965a",
-        texture: "carvalho",
-        parentId: "p_1",
-        side: "right",
-        offset: 1470 // A lateral direita agora se afasta de fato no vão da base
-      },
-      {
-        id: "p_3",
-        name: "Base Inferior (90°)",
-        h: 15,
-        w: 1470,
-        t: 320,
-        color: "#ffffff",
-        texture: "none",
-        parentId: "p_1",
+        color: "#f4f6f8",
+        texture: "branco_tx",
+        parentId: "p_lat_esq",
         side: "bottom",
         offset: 0
       },
       {
-        id: "p_4",
-        name: "Topo Superior (90°)",
-        h: 15,
-        w: 1470,
-        t: 320,
-        color: "#ffffff",
+        id: "p_prat1",
+        name: "Prateleira 1 (Deitada)",
+        h: 850,
+        w: 334,
+        t: 15,
+        color: "#00e5ff",
         texture: "none",
-        parentId: "p_1",
+        parentId: "p_lat_esq",
+        side: "shelf",
+        offset: 230
+      },
+      {
+        id: "p_prat2",
+        name: "Prateleira 2 (Deitada)",
+        h: 850,
+        w: 334,
+        t: 15,
+        color: "#00e5ff",
+        texture: "none",
+        parentId: "p_lat_esq",
+        side: "shelf",
+        offset: 460
+      },
+      {
+        id: "p_topo",
+        name: "Topo Deitado",
+        h: 880,
+        w: 346,
+        t: 18,
+        color: "#b5814b",
+        texture: "freijo",
+        parentId: "p_lat_esq",
         side: "top",
+        offset: 0
+      },
+      {
+        id: "p_lat_dir",
+        name: "Lateral Direita",
+        h: 700,
+        w: 340,
+        t: 15,
+        color: "#b5814b",
+        texture: "freijo",
+        parentId: "p_lat_esq",
+        side: "right",
+        offset: 850
+      },
+      {
+        id: "p_fundo",
+        name: "Fundo Cobrindo",
+        h: 700,
+        w: 880,
+        t: 6,
+        color: "#d8c3a5",
+        texture: "none",
+        parentId: "p_lat_esq",
+        side: "back",
         offset: 0
       }
     ]
@@ -705,7 +729,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.pieces)) {
+        if (parsed && Array.isArray(parsed.pieces) && parsed.pieces.length > 0) {
           state = Object.assign(state, parsed);
         }
       }
@@ -716,6 +740,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         viewMode: state.viewMode,
+        showLabels: state.showLabels,
         selectedId: state.selectedId,
         cam: state.cam,
         pieces: state.pieces
@@ -724,92 +749,155 @@
   }
 
   /* =========================================================
-     CÁLCULO GEOMÉTRICO 3D DA CAIXARIA E ENCAIXE A 90°
-     As peças possuem Altura, Largura e Espessura.
-     O algoritmo alinha as peças em caixaria (orientando a
-     placa deitada com espessura para cima/baixo se for topo ou base).
+     MOTOR GEOMÉTRICO REAL DE MARCENARIA:
+     - Laterais em pé: sx = espessura, sy = altura, sz = profundidade
+     - Base / Topo / Prateleira deitada: sx = largura do vão, sy = espessura, sz = profundidade
+     - Fundo cobrindo: sx = largura total, sy = altura total, sz = espessura (6mm)
      ========================================================= */
   function computeBoxForPiece(piece, mapById, visited) {
     if (!visited) visited = new Set();
     if (visited.has(piece.id)) {
-      return { x: 0, y: 0, z: 0, sx: piece.w, sy: piece.h, sz: piece.t };
+      return { x: 0, y: 350, z: 0, sx: 15, sy: 700, sz: 340 };
     }
     visited.add(piece.id);
 
-    // Dimensões básicas da chapa
-    let sx = Math.max(3, Number(piece.w) || 100);
-    let sy = Math.max(3, Number(piece.h) || 100);
-    let sz = Math.max(3, Number(piece.t) || 15);
+    const m1 = Math.max(3, Number(piece.h) || 600);
+    const m2 = Math.max(3, Number(piece.w) || 340);
+    const esp = Math.max(3, Number(piece.t) || 15);
     const offset = Number(piece.offset) || 0;
 
     const parent = piece.parentId ? mapById.get(piece.parentId) : null;
+
+    // Peça raiz (Lateral Esquerda em pé na origem X=0, apoiada no chão Y=0)
     if (!parent || piece.side === "none") {
-      // Peça base sem âncora: vertical de 1500mm na origem
-      return { x: 0, y: sy / 2, z: 0, sx, sy, sz };
+      const sy = Math.max(m1, m2);
+      const sz = Math.min(m1, m2);
+      return {
+        x: 0,
+        y: sy / 2,
+        z: 0,
+        sx: esp,
+        sy: sy,
+        sz: sz
+      };
     }
 
     const pBox = computeBoxForPiece(parent, mapById, visited);
 
-    let x = pBox.x;
-    let y = pBox.y;
-    let z = pBox.z;
-
-    // Se é prateleira, base ou topo, viramos em 90 graus (espessura vira a menor face)
-    const isPlacaHorizontal = ["top", "bottom"].includes(piece.side);
-
-    if (isPlacaHorizontal) {
-      // Ajuste para tampos e bases ficarem planos (horizontal) e alinhados
-      sx = Math.max(piece.w, piece.h); // pega a maior dimensão para a largura horizontal
-      sy = piece.t;                    // espessura vira a altura
-      sz = Math.min(piece.w, piece.h); // menor dimensão vira profundidade
-    }
+    // Descobre o vão livre do móvel (se houver prateleira ou base já cadastrada)
+    let autoSpan = 850;
+    state.pieces.forEach(other => {
+      if (["bottom", "shelf", "top"].includes(other.side)) {
+        const spanCandidate = Math.max(Number(other.h) || 0, Number(other.w) || 0);
+        if (spanCandidate > 100) autoSpan = spanCandidate;
+      }
+    });
 
     switch (piece.side) {
-      case "right":
-        // Lateral Direita: se afasta na horizontal (X) na medida do vão, alinhada com as bases
-        x = pBox.x + (offset > 0 ? offset + sx/2 : pBox.sx / 2 + sx / 2);
-        y = pBox.y;
-        z = pBox.z;
-        break;
-      case "left":
-        // Lateral Esquerda: se afasta para o outro lado
-        x = pBox.x - (offset > 0 ? offset + sx/2 : pBox.sx / 2 + sx / 2);
-        y = pBox.y;
-        z = pBox.z;
-        break;
-      case "top":
-        // Topo Superior ou Prateleira no vão (Y)
-        x = pBox.x + (offset !== 0 ? offset : (sx / 2) - (pBox.sx / 2));
-        y = pBox.y + pBox.sy / 2 - sy / 2; // deitado no topo
-        z = pBox.z;
-        break;
-      case "bottom":
-        // Base Inferior (Y)
-        x = pBox.x + (offset !== 0 ? offset : (sx / 2) - (pBox.sx / 2));
-        y = pBox.y - pBox.sy / 2 + sy / 2; // deitado na base
-        z = pBox.z;
-        break;
-      case "back":
-        // Fundo (Z)
-        sz = piece.t;
-        sx = Math.max(piece.w, pBox.sx);
-        sy = Math.max(piece.h, pBox.sy);
-        x = pBox.x;
-        y = pBox.y;
-        z = pBox.z - pBox.sz / 2 - sz / 2 + offset;
-        break;
-      case "front":
-        // Frente (Z)
-        sz = piece.t;
-        sx = Math.max(piece.w, pBox.sx);
-        sy = Math.max(piece.h, pBox.sy);
-        x = pBox.x;
-        y = pBox.y;
-        z = pBox.z + pBox.sz / 2 + sz / 2 + offset;
-        break;
+      case "right": {
+        // Lateral Direita em pé, encostada na ponta direita do vão interno
+        const sy = Math.max(m1, m2);
+        const sz = Math.min(m1, m2);
+        const span = offset > 0 ? offset : autoSpan;
+        return {
+          x: pBox.x + pBox.sx / 2 + span + esp / 2,
+          y: pBox.y - pBox.sy / 2 + sy / 2,
+          z: pBox.z,
+          sx: esp,
+          sy: sy,
+          sz: sz
+        };
+      }
+
+      case "left": {
+        // Lateral em pé à esquerda ou divisória interna deslocada
+        const sy = Math.max(m1, m2);
+        const sz = Math.min(m1, m2);
+        const dist = offset > 0 ? offset : (autoSpan / 2);
+        return {
+          x: pBox.x + pBox.sx / 2 + dist,
+          y: pBox.y - pBox.sy / 2 + sy / 2,
+          z: pBox.z,
+          sx: esp,
+          sy: sy,
+          sz: sz
+        };
+      }
+
+      case "bottom": {
+        // Base deitada retangular encostada na face interna da lateral esquerda, no piso
+        const sx = Math.max(m1, m2);
+        const sz = Math.min(m1, m2);
+        return {
+          x: pBox.x + pBox.sx / 2 + sx / 2,
+          y: (pBox.y - pBox.sy / 2) + esp / 2 + offset,
+          z: pBox.z,
+          sx: sx,
+          sy: esp,
+          sz: sz
+        };
+      }
+
+      case "shelf": {
+        // Prateleira deitada retangular na altura escolhida (offset = altura a partir do piso)
+        const sx = Math.max(m1, m2);
+        const sz = Math.min(m1, m2);
+        const alturaPrateleira = offset > 0 ? offset : Math.round(pBox.sy * 0.5);
+        return {
+          x: pBox.x + pBox.sx / 2 + sx / 2,
+          y: (pBox.y - pBox.sy / 2) + alturaPrateleira,
+          z: pBox.z,
+          sx: sx,
+          sy: esp,
+          sz: sz
+        };
+      }
+
+      case "top": {
+        // Topo deitado retangular cobrindo por cima das duas laterais
+        const sx = Math.max(m1, m2);
+        const sz = Math.min(m1, m2);
+        const coversSides = sx > autoSpan;
+        return {
+          x: coversSides ? (pBox.x - pBox.sx / 2 + sx / 2) : (pBox.x + pBox.sx / 2 + sx / 2),
+          y: (pBox.y + pBox.sy / 2) + (coversSides ? esp / 2 : -esp / 2) + offset,
+          z: pBox.z,
+          sx: sx,
+          sy: esp,
+          sz: sz
+        };
+      }
+
+      case "back": {
+        // Fundo cobrindo atrás de ponta a ponta (em pé no fundo Z-)
+        const sx = Math.max(m1, m2);
+        const sy = Math.min(m1, m2);
+        return {
+          x: pBox.x - pBox.sx / 2 + sx / 2,
+          y: (pBox.y - pBox.sy / 2) + sy / 2,
+          z: pBox.z - pBox.sz / 2 - esp / 2 - offset,
+          sx: sx,
+          sy: sy,
+          sz: esp
+        };
+      }
+
+      case "front": {
+        // Frente / Porta na frente (Z+)
+        const sx = Math.max(m1, m2);
+        const sy = Math.min(m1, m2);
+        return {
+          x: pBox.x - pBox.sx / 2 + sx / 2,
+          y: (pBox.y - pBox.sy / 2) + sy / 2,
+          z: pBox.z + pBox.sz / 2 + esp / 2 + offset,
+          sx: sx,
+          sy: sy,
+          sz: esp
+        };
+      }
     }
 
-    return { x, y, z, sx, sy, sz };
+    return { x: 0, y: m1 / 2, z: 0, sx: m2, sy: m1, sz: esp };
   }
 
   function computeAllBoxes() {
@@ -824,7 +912,7 @@
   }
 
   /* =========================================================
-     PATTERNS PROCEDURAIS DE MDF
+     TEXTURAS PROCEDURAIS DE MDF
      ========================================================= */
   const patternCache = new Map();
 
@@ -839,23 +927,24 @@
     const octx = off.getContext("2d");
 
     if (textureKey === "branco_tx") {
-      octx.fillStyle = baseHex || "#f3f5f7";
+      octx.fillStyle = baseHex || "#f4f6f8";
       octx.fillRect(0, 0, 64, 64);
-      octx.fillStyle = "rgba(0,0,0,0.025)";
+      octx.fillStyle = "rgba(0,0,0,0.03)";
       for (let i = 0; i < 64; i += 4) octx.fillRect(0, i, 64, 1);
     } else if (textureKey === "preto_tx") {
-      octx.fillStyle = baseHex || "#14151a";
+      octx.fillStyle = baseHex || "#16181d";
       octx.fillRect(0, 0, 64, 64);
-      octx.fillStyle = "rgba(255,255,255,0.035)";
+      octx.fillStyle = "rgba(255,255,255,0.04)";
       for (let i = 0; i < 64; i += 3) octx.fillRect(i, 0, 1, 64);
     } else {
       octx.fillStyle = baseHex || "#c8965a";
       octx.fillRect(0, 0, 64, 64);
       for (let y = 0; y < 64; y += 2) {
-        const wave = Math.sin(y * 0.2) * 4;
-        octx.strokeStyle = (y % 4 === 0) ? "rgba(42, 21, 5, 0.2)" : "rgba(255, 230, 195, 0.08)";
-        octx.lineWidth = 1;
-        octx.beginPath(); octx.moveTo(0, y);
+        const wave = Math.sin(y * 0.22) * 4;
+        octx.strokeStyle = (y % 4 === 0) ? "rgba(40, 20, 4, 0.22)" : "rgba(255, 235, 200, 0.09)";
+        octx.lineWidth = 1.1;
+        octx.beginPath();
+        octx.moveTo(0, y);
         octx.bezierCurveTo(20, y + wave, 44, y - wave, 64, y);
         octx.stroke();
       }
@@ -867,7 +956,7 @@
   }
 
   /* =========================================================
-     RENDERIZADOR DE CENA 3D COM CONTORNO TÉCNICO
+     MOTOR 3D COM CENTRALIZAÇÃO AUTOMÁTICA DO MÓVEL
      ========================================================= */
   const canvas = document.getElementById("view3d");
   const ctx = canvas.getContext("2d");
@@ -884,19 +973,23 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function projectPoint(x, y, z, center, scale) {
+  function projectPoint(x, y, z, pivot, center, scale) {
+    const rx = x - pivot.x;
+    const ry = y - pivot.y;
+    const rz = z - pivot.z;
+
     const cosY = Math.cos(state.cam.rotY);
     const sinY = Math.sin(state.cam.rotY);
-    const x1 = x * cosY - z * sinY;
-    const z1 = x * sinY + z * cosY;
+    const x1 = rx * cosY - rz * sinY;
+    const z1 = rx * sinY + rz * cosY;
 
     const cosX = Math.cos(state.cam.rotX);
     const sinX = Math.sin(state.cam.rotX);
-    const y2 = y * cosX - z1 * sinX;
-    const z2 = y * sinX + z1 * cosX;
+    const y2 = ry * cosX - z1 * sinX;
+    const z2 = ry * sinX + z1 * cosX;
 
-    const fov = 1000;
-    const persp = fov / Math.max(200, fov + z2 * scale);
+    const fov = 1200;
+    const persp = fov / Math.max(260, fov + z2 * scale);
 
     return {
       sx: center.x + state.cam.panX + x1 * scale * persp,
@@ -926,7 +1019,7 @@
     { idx: [1, 0, 3, 2], shade: 0.72 },  // Trás (-Z)
     { idx: [5, 1, 2, 6], shade: 0.88 },  // Direita (+X)
     { idx: [0, 4, 7, 3], shade: 0.82 },  // Esquerda (-X)
-    { idx: [3, 2, 6, 7], shade: 1.08 },  // Topo (+Y)
+    { idx: [3, 2, 6, 7], shade: 1.10 },  // Topo (+Y)
     { idx: [0, 1, 5, 4], shade: 0.62 }   // Base (-Y)
   ];
 
@@ -956,50 +1049,70 @@
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, w, h);
 
-    const center = { x: w * 0.5, y: h * 0.55 };
-    const scale = 0.21 * state.cam.zoom;
+    const items = computeAllBoxes();
 
-    // Piso técnico escuro (Y = 0)
-    ctx.strokeStyle = "#0b1016";
+    // Calcula bounding box do móvel inteiro para centralizar automaticamente
+    let minX = 0, maxX = 400, minY = 0, maxY = 600, minZ = -200, maxZ = 200;
+    if (items.length > 0) {
+      minX = Infinity; maxX = -Infinity;
+      minY = Infinity; maxY = -Infinity;
+      minZ = Infinity; maxZ = -Infinity;
+      items.forEach(({ box }) => {
+        minX = Math.min(minX, box.x - box.sx / 2);
+        maxX = Math.max(maxX, box.x + box.sx / 2);
+        minY = Math.min(minY, box.y - box.sy / 2);
+        maxY = Math.max(maxY, box.y + box.sy / 2);
+        minZ = Math.min(minZ, box.z - box.sz / 2);
+        maxZ = Math.max(maxZ, box.z + box.sz / 2);
+      });
+    }
+
+    const pivot = {
+      x: (minX + maxX) / 2,
+      y: (minY + maxY) / 2,
+      z: (minZ + maxZ) / 2
+    };
+
+    const spanMax = Math.max(400, maxX - minX, maxY - minY, maxZ - minZ);
+    const autoFit = (Math.min(w, h) * 0.62) / spanMax;
+    const scale = autoFit * state.cam.zoom;
+    const center = { x: w * 0.5, y: h * 0.52 };
+
+    // Grade técnica no piso (Y = minY)
+    ctx.strokeStyle = "#111922";
     ctx.lineWidth = 1;
     const gridStep = 150;
-    for (let g = -1000; g <= 1000; g += gridStep) {
-      const pA = projectPoint(g, 0, -1000, center, scale);
-      const pB = projectPoint(g, 0, 1000, center, scale);
+    for (let g = -750; g <= 750; g += gridStep) {
+      const pA = projectPoint(pivot.x + g, minY, pivot.z - 750, pivot, center, scale);
+      const pB = projectPoint(pivot.x + g, minY, pivot.z + 750, pivot, center, scale);
       ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
 
-      const pC = projectPoint(-1000, 0, g, center, scale);
-      const pD = projectPoint(1000, 0, g, center, scale);
+      const pC = projectPoint(pivot.x - 750, minY, pivot.z + g, pivot, center, scale);
+      const pD = projectPoint(pivot.x + 750, minY, pivot.z + g, pivot, center, scale);
       ctx.beginPath(); ctx.moveTo(pC.sx, pC.sy); ctx.lineTo(pD.sx, pD.sy); ctx.stroke();
     }
 
-    // Eixos base
-    const origin = projectPoint(0, 0, 0, center, scale);
-    const axX = projectPoint(120, 0, 0, center, scale);
-    const axY = projectPoint(0, 120, 0, center, scale);
-    const axZ = projectPoint(0, 0, 120, center, scale);
+    // Eixos no canto da origem
+    const oPt = projectPoint(minX - 60, minY, maxZ + 60, pivot, center, scale);
+    const xPt = projectPoint(minX + 100, minY, maxZ + 60, pivot, center, scale);
+    const yPt = projectPoint(minX - 60, minY + 160, maxZ + 60, pivot, center, scale);
+    const zPt = projectPoint(minX - 60, minY, maxZ - 100, pivot, center, scale);
 
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "#ff3333";
-    ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axX.sx, axX.sy); ctx.stroke();
-    ctx.strokeStyle = "#33ff33";
-    ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axY.sx, axY.sy); ctx.stroke();
-    ctx.strokeStyle = "#3333ff";
-    ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axZ.sx, axZ.sy); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ff4d4d"; ctx.beginPath(); ctx.moveTo(oPt.sx, oPt.sy); ctx.lineTo(xPt.sx, xPt.sy); ctx.stroke();
+    ctx.strokeStyle = "#4dff88"; ctx.beginPath(); ctx.moveTo(oPt.sx, oPt.sy); ctx.lineTo(yPt.sx, yPt.sy); ctx.stroke();
+    ctx.strokeStyle = "#4da6ff"; ctx.beginPath(); ctx.moveTo(oPt.sx, oPt.sy); ctx.lineTo(zPt.sx, zPt.sy); ctx.stroke();
 
-    const items = computeAllBoxes();
-    const renderables = [];
-
-    items.forEach(({ piece, box }) => {
+    const renderables = items.map(({ piece, box }) => {
       const verts3D = getBoxVertices(box);
-      const proj = verts3D.map(v => projectPoint(v.x, v.y, v.z, center, scale));
+      const proj = verts3D.map(v => projectPoint(v.x, v.y, v.z, pivot, center, scale));
       const avgDepth = proj.reduce((acc, p) => acc + p.depth, 0) / proj.length;
-      renderables.push({ piece, box, proj, avgDepth });
+      return { piece, box, proj, avgDepth };
     });
 
     renderables.sort((a, b) => a.avgDepth - b.avgDepth);
 
-    renderables.forEach(({ piece, box, proj }) => {
+    renderables.forEach(({ piece, proj }) => {
       const isSelected = piece.id === state.selectedId;
       const baseColor = piece.color || "#c8965a";
 
@@ -1022,22 +1135,22 @@
           if (pat) {
             ctx.fillStyle = pat;
             ctx.fill();
-            ctx.fillStyle = face.shade >= 1 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.18)";
+            ctx.fillStyle = face.shade >= 1 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.22)";
             ctx.fill();
           } else {
             ctx.fillStyle = shadeHex(baseColor, face.shade);
             ctx.fill();
           }
 
-          ctx.strokeStyle = isSelected ? "#ffffff" : "rgba(0,0,0,0.4)";
+          ctx.strokeStyle = isSelected ? "#ffffff" : "rgba(0,0,0,0.45)";
           ctx.lineWidth = isSelected ? 2 : 1;
           ctx.stroke();
         });
       }
 
-      // Arestas técnica no modo Linha
-      ctx.strokeStyle = isSelected ? "#ffffff" : (state.viewMode === "wire" ? baseColor : "rgba(255,255,255,0.2)");
-      ctx.lineWidth = isSelected ? 2.5 : (state.viewMode === "wire" ? 1.5 : 0.8);
+      // Arestas nítidas estilo SketchUp
+      ctx.strokeStyle = isSelected ? "#ffffff" : (state.viewMode === "wire" ? baseColor : "rgba(255,255,255,0.28)");
+      ctx.lineWidth = isSelected ? 2.4 : (state.viewMode === "wire" ? 1.6 : 0.95);
 
       EDGES.forEach(([a, b]) => {
         ctx.beginPath();
@@ -1046,26 +1159,30 @@
         ctx.stroke();
       });
 
-      // Nome da peça em posição de volume
-      const mid = proj.reduce((acc, p) => ({ sx: acc.sx + p.sx / 8, sy: acc.sy + p.sy / 8 }), { sx: 0, sy: 0 });
-      ctx.font = isSelected ? "bold 11px sans-serif" : "10px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = isSelected ? "#ffffff" : "#d8eeff";
-      ctx.fillText(piece.name, mid.sx, mid.sy);
+      if (state.showLabels) {
+        const mid = proj.reduce((acc, p) => ({ sx: acc.sx + p.sx / 8, sy: acc.sy + p.sy / 8 }), { sx: 0, sy: 0 });
+        ctx.font = isSelected ? "bold 11px sans-serif" : "10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = isSelected ? "#ffffff" : "#d8eeff";
+        ctx.fillText(piece.name, mid.sx, mid.sy);
+      }
     });
+
+    const selPiece = state.pieces.find(p => p.id === state.selectedId);
+    document.getElementById("hudSelected").textContent = selPiece
+      ? `Selecionada: ${selPiece.name}`
+      : "Toque em uma peça";
 
     let totalAreaM2 = 0;
     state.pieces.forEach(p => {
-      const hM = (Number(p.h) || 0) / 1000;
-      const wM = (Number(p.w) || 0) / 1000;
-      totalAreaM2 += hM * wM;
+      totalAreaM2 += ((Number(p.h) || 0) / 1000) * ((Number(p.w) || 0) / 1000);
     });
     document.getElementById("hudMetrics").textContent =
       `${state.pieces.length} peça(s) • ~${totalAreaM2.toFixed(2)} m² MDF`;
   }
 
   /* =========================================================
-     INTERAÇÃO DE CAM & TOQUE
+     CONTROLE DE TOQUE / CÂMERA
      ========================================================= */
   let dragging = false;
   let lastX = 0;
@@ -1087,20 +1204,18 @@
     lastY = e.clientY;
     movedDist += Math.hypot(dx, dy);
 
-    state.cam.rotY += dx * 0.007;
-    state.cam.rotX = Math.max(-1.3, Math.min(1.3, state.cam.rotX + dy * 0.007));
+    state.cam.rotY += dx * 0.008;
+    state.cam.rotX = Math.max(-1.25, Math.min(1.25, state.cam.rotX + dy * 0.008));
     drawScene();
   });
 
   window.addEventListener("pointerup", () => {
-    if (dragging && movedDist < 5) {
-      if (state.pieces.length > 0) {
-        const curIdx = state.pieces.findIndex(p => p.id === state.selectedId);
-        const nextIdx = (curIdx + 1) % state.pieces.length;
-        state.selectedId = state.pieces[nextIdx]?.id || null;
-        renderPiecesList();
-        drawScene();
-      }
+    if (dragging && movedDist < 6 && state.pieces.length > 0) {
+      const curIdx = state.pieces.findIndex(p => p.id === state.selectedId);
+      const nextIdx = (curIdx + 1) % state.pieces.length;
+      state.selectedId = state.pieces[nextIdx]?.id || null;
+      renderPiecesList();
+      drawScene();
     }
     dragging = false;
     saveState();
@@ -1108,13 +1223,13 @@
 
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    state.cam.zoom = Math.max(0.2, Math.min(3, state.cam.zoom + (e.deltaY > 0 ? -0.06 : 0.06)));
+    state.cam.zoom = Math.max(0.3, Math.min(2.6, state.cam.zoom + (e.deltaY > 0 ? -0.08 : 0.08)));
     drawScene();
     saveState();
   }, { passive: false });
 
   /* =========================================================
-     GESTÃO DO FORMULÁRIO E EVENTOS
+     FORMULÁRIO E LISTA DE PEÇAS
      ========================================================= */
   const elName = document.getElementById("pName");
   const elTexture = document.getElementById("pTexture");
@@ -1140,9 +1255,7 @@
     elColorNote.textContent = "";
   });
 
-  elColorText.addEventListener("input", () => {
-    syncColorFromText();
-  });
+  elColorText.addEventListener("input", syncColorFromText);
 
   function refreshParentSelect(excludeId) {
     elParent.innerHTML = "";
@@ -1168,23 +1281,27 @@
     document.getElementById("btnCancelEdit").style.display = "none";
 
     const nextNum = state.pieces.length + 1;
-    elName.value = `Peça ${nextNum}`;
-    elHeight.value = 1500;
-    elWidth.value = 320;
+    elName.value = `Prateleira ${nextNum}`;
+    elHeight.value = 850;
+    elWidth.value = 334;
     elThick.value = 15;
     elTexture.value = "none";
-    elColorText.value = "#c8965a";
-    elPicker.value = "#c8965a";
-    elOffset.value = 0;
+    elColorText.value = "#00e5ff";
+    elPicker.value = "#00e5ff";
+    elOffset.value = 300;
     elColorNote.textContent = "";
 
     refreshParentSelect(null);
     if (state.pieces.length > 0) {
       elParent.value = state.pieces[0].id;
-      elSide.value = "right";
+      elSide.value = "shelf";
     } else {
+      elName.value = "Lateral Esquerda";
+      elHeight.value = 700;
+      elWidth.value = 340;
       elParent.value = "";
       elSide.value = "none";
+      elOffset.value = 0;
     }
   }
 
@@ -1216,13 +1333,13 @@
 
   document.getElementById("btnSavePiece").addEventListener("click", () => {
     const name = (elName.value || "").trim() || `Peça ${state.pieces.length + 1}`;
-    const h = Math.max(5, Number(elHeight.value) || 100);
-    const w = Math.max(5, Number(elWidth.value) || 100);
+    const h = Math.max(3, Number(elHeight.value) || 300);
+    const w = Math.max(3, Number(elWidth.value) || 300);
     const t = Math.max(3, Number(elThick.value) || 15);
     const cleanHex = syncColorFromText();
     const texture = elTexture.value;
     const parentId = elParent.value || null;
-    const side = parentId ? (elSide.value === "none" ? "right" : elSide.value) : "none";
+    const side = parentId ? (elSide.value === "none" ? "shelf" : elSide.value) : "none";
     const offset = Number(elOffset.value) || 0;
 
     if (state.editingId) {
@@ -1283,7 +1400,7 @@
     state.pieces.forEach(p => byId.set(p.id, p));
 
     if (state.pieces.length === 0) {
-      container.innerHTML = `<div style="font-size:0.85rem; color:var(--muted);">Nenhuma peça no móvel. Clique em '+ Nova Peça' ou carregue um exemplo na receita.</div>`;
+      container.innerHTML = `<div style="font-size:0.85rem; color:var(--muted);">Nenhuma peça no móvel. Crie a Lateral Esquerda primeiro ou carregue um móvel pronto em "Receita / Móvel".</div>`;
       return;
     }
 
@@ -1299,14 +1416,14 @@
       top.className = "piece-top";
       top.innerHTML = `
         <span class="piece-name">${piece.name}</span>
-        <span class="piece-dims">${piece.h}×${piece.w}×${piece.t} mm (MDF)</span>
+        <span class="piece-dims">${piece.h}×${piece.w}×${piece.t} mm</span>
       `;
 
       const attach = document.createElement("div");
       attach.className = "piece-attach";
       attach.textContent = parentObj
-        ? `A 90° em "${parentObj.name}" | ${sideLabel} (Vão: ${piece.offset || 0}mm) | ${texLabel}`
-        : `Posição base (sem âncora) | ${texLabel}`;
+        ? `Encaixe em "${parentObj.name}" → ${sideLabel} (Dist/Alt: ${piece.offset || 0}mm) | ${texLabel}`
+        : `${sideLabel} | ${texLabel}`;
 
       const controls = document.createElement("div");
       controls.className = "piece-controls";
@@ -1318,7 +1435,7 @@
       const cInput = document.createElement("input");
       cInput.type = "text";
       cInput.value = piece.color || "#c8965a";
-      cInput.style.width = "82px";
+      cInput.style.width = "84px";
       cInput.style.background = "#040608";
       cInput.style.color = "#fff";
       cInput.style.border = "1.5px solid var(--line)";
@@ -1342,7 +1459,6 @@
         drawScene();
       });
 
-      // Seletor rápido de lado
       const sideSel = document.createElement("select");
       SIDES.forEach(s => {
         const o = document.createElement("option");
@@ -1354,6 +1470,9 @@
       sideSel.addEventListener("change", () => {
         piece.side = sideSel.value;
         if (piece.side === "none") piece.parentId = null;
+        else if (!piece.parentId && state.pieces[0] && state.pieces[0].id !== piece.id) {
+          piece.parentId = state.pieces[0].id;
+        }
         saveState();
         renderPiecesList();
         drawScene();
@@ -1404,10 +1523,11 @@
   }
 
   /* =========================================================
-     SÓLIDO / TRAÇADO EM LINHA E CAMERA
+     CONTROLES DE VISUALIZAÇÃO
      ========================================================= */
   const btnSolid = document.getElementById("modeSolid");
   const btnWire = document.getElementById("modeWire");
+  const btnLabels = document.getElementById("toggleLabels");
 
   btnSolid.addEventListener("click", () => {
     state.viewMode = "solid";
@@ -1425,48 +1545,63 @@
     drawScene();
   });
 
+  btnLabels.addEventListener("click", () => {
+    state.showLabels = !state.showLabels;
+    btnLabels.textContent = state.showLabels ? "🏷️ Nomes: ON" : "🏷️ Nomes: OFF";
+    btnLabels.classList.toggle("active", state.showLabels);
+    saveState();
+    drawScene();
+  });
+
   document.getElementById("zoomIn").addEventListener("click", () => {
-    state.cam.zoom = Math.min(3, state.cam.zoom + 0.12);
+    state.cam.zoom = Math.min(2.6, state.cam.zoom + 0.14);
     drawScene();
     saveState();
   });
 
   document.getElementById("zoomOut").addEventListener("click", () => {
-    state.cam.zoom = Math.max(0.15, state.cam.zoom - 0.12);
+    state.cam.zoom = Math.max(0.3, state.cam.zoom - 0.14);
     drawScene();
     saveState();
   });
 
   document.getElementById("camReset").addEventListener("click", () => {
-    state.cam = { rotX: 0.52, rotY: -0.68, zoom: 0.58, panX: 0, panY: 0 };
+    state.cam = { rotX: 0.44, rotY: -0.58, zoom: 0.92, panX: 0, panY: 0 };
     drawScene();
     saveState();
   });
 
   /* =========================================================
-     PRESETS DO MÓVEL E PLANO DE CORTE COMPLETO
+     RECEITAS PRONTAS DE MÓVEIS REAIS
      ========================================================= */
   const PRESETS = {
-    shelf: [
-      "Lateral Esquerda | 1500 | 320 | 15 | #c8965a | none | 0 | carvalho",
-      "Lateral Direita | 1500 | 320 | 15 | #c8965a | right | 1470 | carvalho",
-      "Base Estante | 15 | 1470 | 320 | #ffffff | bottom | 0 | none",
-      "Prateleira 1 | 15 | 1470 | 320 | #ffffff | top | 0 | none",
-      "Prateleira 2 | 15 | 1470 | 320 | #ffffff | back | -200 | none", // recuadas
-      "Prateleira 3 | 15 | 1470 | 320 | #00e5ff | front | 200 | none"
-    ].join("\n"),
     shoe: [
-      "Lat Esq Sapateira | 650 | 340 | 15 | #8d5828 | none | 0 | nogueira",
-      "Lat Dir Sapateira | 650 | 340 | 15 | #8d5828 | right | 950 | nogueira",
-      "Base Sapateira | 15 | 950 | 320 | #ffb300 | bottom | 0 | none",
-      "Prateleira Meio | 15 | 950 | 300 | #ffb300 | top | 0 | none",
-      "Assento Topo | 18 | 980 | 340 | #f4f6f8 | top | 0 | branco_tx"
+      "Lateral Esquerda | 700 | 340 | 15 | #b5814b | none | 0 | freijo",
+      "Base Deitada | 850 | 340 | 15 | #f4f6f8 | bottom | 0 | branco_tx",
+      "Prateleira 1 (Deitada) | 850 | 334 | 15 | #00e5ff | shelf | 230 | none",
+      "Prateleira 2 (Deitada) | 850 | 334 | 15 | #00e5ff | shelf | 460 | none",
+      "Topo Deitado | 880 | 346 | 18 | #b5814b | top | 0 | freijo",
+      "Lateral Direita | 700 | 340 | 15 | #b5814b | right | 850 | freijo",
+      "Fundo Cobrindo | 700 | 880 | 6 | #d8c3a5 | back | 0 | none"
+    ].join("\n"),
+    shelf: [
+      "Lateral Esquerda | 1600 | 320 | 15 | #c8965a | none | 0 | carvalho",
+      "Base Deitada | 770 | 320 | 15 | #c8965a | bottom | 0 | carvalho",
+      "Prateleira 1 | 770 | 314 | 15 | #f4f6f8 | shelf | 400 | branco_tx",
+      "Prateleira 2 | 770 | 314 | 15 | #f4f6f8 | shelf | 800 | branco_tx",
+      "Prateleira 3 | 770 | 314 | 15 | #f4f6f8 | shelf | 1200 | branco_tx",
+      "Topo Deitado | 800 | 320 | 15 | #c8965a | top | 0 | carvalho",
+      "Lateral Direita | 1600 | 320 | 15 | #c8965a | right | 770 | carvalho",
+      "Fundo Estante | 1600 | 800 | 6 | #e8dcc8 | back | 0 | none"
     ].join("\n"),
     rack: [
-      "Base Rack | 15 | 1600 | 400 | #14151a | none | 0 | preto_tx",
-      "Lateral Esquerda | 450 | 400 | 15 | #b5814b | left | 10 | freijo",
-      "Lateral Direita | 450 | 400 | 15 | #b5814b | right | 1575 | freijo",
-      "Tampo Superior | 18 | 1600 | 400 | #b5814b | top | 0 | freijo"
+      "Lateral Esquerda | 520 | 400 | 15 | #16181d | none | 0 | preto_tx",
+      "Base Rack | 1570 | 400 | 15 | #16181d | bottom | 0 | preto_tx",
+      "Prateleira Aparelhos | 1570 | 390 | 15 | #b5814b | shelf | 260 | freijo",
+      "Divisória Central | 505 | 390 | 15 | #b5814b | left | 785 | freijo",
+      "Topo Rack | 1600 | 400 | 18 | #b5814b | top | 0 | freijo",
+      "Lateral Direita | 520 | 400 | 15 | #16181d | right | 1570 | preto_tx",
+      "Fundo Rack | 520 | 1600 | 6 | #2a2d34 | back | 0 | none"
     ].join("\n")
   };
 
@@ -1474,7 +1609,7 @@
   const recipeInput = document.getElementById("recipeInput");
 
   document.getElementById("btnOpenRecipe").addEventListener("click", () => {
-    if (!recipeInput.value.trim()) recipeInput.value = PRESETS.shelf;
+    if (!recipeInput.value.trim()) recipeInput.value = PRESETS.shoe;
     recipeModal.classList.add("open");
   });
 
@@ -1482,8 +1617,8 @@
     recipeModal.classList.remove("open");
   });
 
-  document.getElementById("loadShelf").addEventListener("click", () => { recipeInput.value = PRESETS.shelf; });
   document.getElementById("loadShoe").addEventListener("click", () => { recipeInput.value = PRESETS.shoe; });
+  document.getElementById("loadShelf").addEventListener("click", () => { recipeInput.value = PRESETS.shelf; });
   document.getElementById("loadRack").addEventListener("click", () => { recipeInput.value = PRESETS.rack; });
 
   document.getElementById("btnApplyRecipe").addEventListener("click", () => {
@@ -1491,15 +1626,12 @@
     if (!lines.length) return;
 
     const newPieces = [];
-    const nameToId = new Map();
-
     lines.forEach((line, idx) => {
       const parts = line.split("|").map(s => s.trim());
       const name = parts[0] || `Peça ${idx + 1}`;
-      const h = Math.max(5, Number(parts[1]) || 1500);
-      const w = Math.max(5, Number(parts[2]) || 320);
+      const h = Math.max(3, Number(parts[1]) || 700);
+      const w = Math.max(3, Number(parts[2]) || 340);
       const t = Math.max(3, Number(parts[3]) || 15);
-
       const color = sanitizeColorInput(parts[4] || "#c8965a").hex;
       const sideRaw = (parts[5] || "none").toLowerCase().trim();
       const validSide = SIDES.some(s => s.value === sideRaw) ? sideRaw : "none";
@@ -1508,12 +1640,7 @@
       const validTex = TEXTURES.some(tx => tx.value === texRaw) ? texRaw : "none";
 
       const id = uid();
-      nameToId.set(name.toLowerCase(), id);
-
-      let parentId = null;
-      if (idx > 0 && validSide !== "none") {
-        parentId = newPieces[0].id; // Conecta à peça-base de referência principal
-      }
+      const parentId = (idx > 0 && validSide !== "none") ? newPieces[0].id : null;
 
       newPieces.push({
         id,
@@ -1545,6 +1672,9 @@
     btnWire.classList.add("active");
     btnSolid.classList.remove("active");
   }
+  btnLabels.textContent = state.showLabels ? "🏷️ Nomes: ON" : "🏷️ Nomes: OFF";
+  btnLabels.classList.toggle("active", state.showLabels);
+
   refreshParentSelect(null);
   resetFormToCreate();
   renderPiecesList();
