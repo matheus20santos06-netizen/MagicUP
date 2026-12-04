@@ -7,11 +7,11 @@
 <style>
   :root {
     --accent: #00e5ff;
-    --line: #223542;
+    --line: #1e2d38;
     --text: #eef8ff;
-    --muted: #8fa9bd;
-    --panel: #07090c;
-    --panel-2: #0d1117;
+    --muted: #839cae;
+    --panel: #05070a;
+    --panel-2: #090e14;
     --ok: #00e676;
     --warn: #ffb300;
     --err: #ff5252;
@@ -36,7 +36,7 @@
 
   .app {
     width: 100%;
-    max-width: 920px;
+    max-width: 960px;
     margin: 0 auto;
     padding: 10px 12px 40px 12px;
     display: flex;
@@ -64,8 +64,8 @@
   }
 
   .brand-cube {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border-radius: 4px;
     background: var(--accent);
     box-shadow: 0 0 10px var(--accent);
@@ -73,7 +73,7 @@
 
   .brand h1 {
     margin: 0;
-    font-size: 0.96rem;
+    font-size: 1rem;
     font-weight: 800;
     letter-spacing: 0.4px;
   }
@@ -95,14 +95,14 @@
     color: var(--text);
     border: 1.5px solid var(--line);
     border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 0.78rem;
+    padding: 8px 12px;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: transform 0.1s ease, border-color 0.15s ease;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.1s ease;
   }
 
   .btn:active {
@@ -111,12 +111,12 @@
 
   .btn.active, .btn.primary {
     border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 16%, #000000);
+    background: rgba(0, 229, 255, 0.12);
   }
 
   .btn.danger {
-    border-color: rgba(255, 82, 82, 0.55);
-    color: #ff9e9e;
+    border-color: rgba(255, 82, 82, 0.4);
+    color: #ffa4a4;
   }
 
   /* Palco 3D */
@@ -124,7 +124,7 @@
     background: #000000;
     border: 1.5px solid var(--line);
     border-radius: 16px;
-    padding: 10px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -152,11 +152,11 @@
   .canvas-wrap {
     position: relative;
     width: 100%;
-    height: 310px;
-    min-height: 250px;
+    height: 380px;
+    min-height: 280px;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--line);
     background: #000000;
     touch-action: none;
   }
@@ -176,11 +176,11 @@
     position: absolute;
     left: 10px;
     bottom: 10px;
-    background: rgba(0, 0, 0, 0.75);
-    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.82);
+    border: 1.5px solid var(--line);
     border-radius: 8px;
     padding: 5px 8px;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     color: var(--muted);
     pointer-events: none;
   }
@@ -189,25 +189,25 @@
     position: absolute;
     right: 10px;
     top: 10px;
-    background: rgba(0, 0, 0, 0.78);
-    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.85);
+    border: 1.5px solid var(--line);
     border-radius: 8px;
     padding: 5px 8px;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     color: var(--text);
     text-align: right;
     pointer-events: none;
   }
 
-  /* Formulário Criar / Editar Peça */
+  /* Editor de Peças */
   .editor-card {
     background: var(--panel);
     border: 1.5px solid var(--line);
     border-radius: 16px;
-    padding: 12px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   .card-title {
@@ -215,7 +215,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     font-weight: 800;
     color: var(--accent);
   }
@@ -223,17 +223,23 @@
   .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
   }
 
   .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 10px;
   }
 
-  @media (max-width: 480px) {
-    .grid-2, .grid-3 {
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4 {
       grid-template-columns: 1fr;
     }
   }
@@ -245,7 +251,7 @@
   }
 
   .field label {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     font-weight: 700;
   }
@@ -256,8 +262,8 @@
     color: var(--text);
     border: 1.5px solid var(--line);
     border-radius: 10px;
-    padding: 8px 10px;
-    font-size: 0.85rem;
+    padding: 9px 12px;
+    font-size: 0.86rem;
     outline: none;
   }
 
@@ -276,7 +282,7 @@
   }
 
   .color-box-inline input[type="color"] {
-    width: 34px;
+    width: 32px;
     height: 28px;
     padding: 0;
     border: none;
@@ -312,7 +318,7 @@
     background: var(--panel);
     border: 1.5px solid var(--line);
     border-radius: 16px;
-    padding: 12px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -322,14 +328,15 @@
     background: var(--panel-2);
     border: 1.5px solid var(--line);
     border-radius: 12px;
-    padding: 10px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
   .piece-item.selected {
     border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.15);
   }
 
   .piece-top {
@@ -346,34 +353,36 @@
   }
 
   .piece-dims {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     color: var(--accent);
     font-weight: 700;
   }
 
   .piece-attach {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--muted);
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .piece-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
   }
 
   .piece-controls select {
-    background: #06080b;
+    background: #040609;
     color: var(--text);
-    border: 1px solid var(--line);
+    border: 1.5px solid var(--line);
     border-radius: 8px;
-    padding: 5px 8px;
-    font-size: 0.75rem;
+    padding: 6px 10px;
+    font-size: 0.78rem;
   }
 
-  /* Modal de Receita / Plano de Corte */
+  /* Modais */
   .modal-bg {
     position: fixed;
     inset: 0;
@@ -391,20 +400,20 @@
 
   .modal-box {
     width: 100%;
-    max-width: 600px;
-    max-height: 88vh;
+    max-width: 640px;
+    max-height: 90vh;
     overflow-y: auto;
     background: var(--panel);
     border: 1.5px solid var(--accent);
     border-radius: 16px;
-    padding: 14px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   textarea {
-    min-height: 150px;
+    min-height: 200px;
     font-family: "Courier New", Courier, monospace;
     font-size: 0.78rem;
     line-height: 1.4;
@@ -420,7 +429,7 @@
       <div class="brand-cube"></div>
       <div>
         <h1>MARCENARIA 3D • 90°</h1>
-        <small>MDF, Texturas, Traçado em Linha & Encaixe Automático</small>
+        <small>MDF, Texturas, Traçado em Linha & Orientação de Caixa</small>
       </div>
     </div>
     <div class="top-btns">
@@ -455,7 +464,7 @@
   <section class="editor-card">
     <div class="card-title">
       <span id="editorTitle">➕ Criar Nova Peça (Encaixe em 90°)</span>
-      <span id="editingBadge" style="font-size:0.72rem; color:var(--muted);">Modo Criação</span>
+      <span id="editingBadge" style="font-size:0.75rem; color:var(--muted);">Modo Criação</span>
     </div>
 
     <div class="grid-2">
@@ -478,12 +487,12 @@
 
     <div class="grid-3">
       <div class="field">
-        <label for="pHeight">Altura (mm)</label>
-        <input type="number" id="pHeight" min="10" max="4000" step="1" value="800" />
+        <label for="pHeight">Altura da peça original (mm)</label>
+        <input type="number" id="pHeight" min="5" max="4000" step="1" value="1500" />
       </div>
       <div class="field">
-        <label for="pWidth">Largura (mm)</label>
-        <input type="number" id="pWidth" min="10" max="4000" step="1" value="400" />
+        <label for="pWidth">Largura da peça original (mm)</label>
+        <input type="number" id="pWidth" min="5" max="4000" step="1" value="320" />
       </div>
       <div class="field">
         <label for="pThick">Espessura MDF (mm)</label>
@@ -491,7 +500,7 @@
       </div>
     </div>
 
-    <div class="grid-3">
+    <div class="grid-4">
       <div class="field">
         <label for="pParent">Encaixar em Qual Peça?</label>
         <select id="pParent"></select>
@@ -499,7 +508,7 @@
       <div class="field">
         <label for="pSide">Lado de Encaixe (90°)</label>
         <select id="pSide">
-          <option value="none">Livre na Origem (Base)</option>
+          <option value="none">Livre na Origem (Móvel)</option>
           <option value="right">Lado Direito (90°)</option>
           <option value="left">Lado Esquerdo (90°)</option>
           <option value="top">Topo / Cima (90°)</option>
@@ -509,10 +518,14 @@
         </select>
       </div>
       <div class="field">
+        <label for="pOffset">Deslocamento / Vão (mm)</label>
+        <input type="number" id="pOffset" placeholder="Distância" value="0" />
+      </div>
+      <div class="field">
         <label for="pColorText">Cor / Código Hex (Box Editável)</label>
         <div class="color-box-inline">
-          <input type="color" id="pColorPicker" value="#00e5ff" title="Escolher cor com o dedo" />
-          <input type="text" id="pColorText" value="#00e5ff" placeholder="#00e5ff ou #020fx929" />
+          <input type="color" id="pColorPicker" value="#c8965a" title="Escolher cor com o dedo" />
+          <input type="text" id="pColorText" value="#c8965a" placeholder="#c8965a ou #020fx929" />
         </div>
         <div class="color-note" id="colorNote"></div>
       </div>
@@ -528,7 +541,7 @@
   <section class="pieces-card">
     <div class="card-title">
       <span>🧱 Peças do Móvel & Posicionamento</span>
-      <span id="pieceCountLabel" style="font-size:0.75rem; color:var(--muted);">0 peças</span>
+      <span id="pieceCountLabel" style="font-size:0.78rem; color:var(--muted);">0 peças</span>
     </div>
     <div id="piecesList"></div>
   </section>
@@ -541,16 +554,16 @@
       <span>📋 Receita do Móvel / Importar Peças</span>
       <button class="btn" id="btnCloseRecipe">✕ Fechar</button>
     </div>
-    <p style="margin:0; font-size:0.78rem; color:var(--muted); line-height:1.4;">
-      Peça aqui no chat qualquer móvel (estante, sapateira, guarda-roupa, rack de TV, etc.) que eu te devolvo uma lista pronta para colar aqui, ou carregue um exemplo abaixo:
+    <p style="margin:0; font-size:0.75rem; color:var(--muted); line-height:1.45;">
+      Escolha um dos móveis prontos abaixo para testar o encaixe automático a 90° de imediato, ou insira sua própria lista:
     </p>
     <div class="action-row">
-      <button class="btn" id="loadShelf">📚 Exemplo: Estante</button>
-      <button class="btn" id="loadShoe">👟 Exemplo: Sapateira</button>
-      <button class="btn" id="loadRack">📺 Exemplo: Rack TV</button>
+      <button class="btn" id="loadShelf">📚 Estante 5 Prateleiras</button>
+      <button class="btn" id="loadShoe">👟 Sapateira Baixa</button>
+      <button class="btn" id="loadRack">📺 Rack com Divisórias</button>
     </div>
     <div class="field">
-      <label for="recipeInput">Formato por linha: Nome | Altura x Largura x Espessura | #Cor | Referencia | Lado(left, right, top, bottom, back, front, none)</label>
+      <label for="recipeInput">Formato: Nome | Altura x Largura x Espessura | #Cor | Referência | Lado | Deslocamento | Textura</label>
       <textarea id="recipeInput"></textarea>
     </div>
     <div class="action-row">
@@ -563,10 +576,10 @@
 (function() {
   "use strict";
 
-  const STORAGE_KEY = "marcenaria_3d_90_v1";
+  const STORAGE_KEY = "marcenaria_3d_90_v2";
 
   const SIDES = [
-    { value: "none", label: "Livre na Origem (Base)" },
+    { value: "none", label: "Livre na Origem (Móvel)" },
     { value: "right", label: "Lado Direito (90°)" },
     { value: "left", label: "Lado Esquerdo (90°)" },
     { value: "top", label: "Topo / Cima (90°)" },
@@ -577,11 +590,11 @@
 
   const TEXTURES = [
     { value: "none", label: "Sem Textura (Apenas Cor / Código)" },
-    { value: "carvalho", label: "Carvalho Natural (Veios)" },
+    { value: "carvalho", label: "Carvalho Natural" },
     { value: "freijo", label: "Freijó Amadeirado" },
     { value: "nogueira", label: "Nogueira Escura" },
-    { value: "branco_tx", label: "Branco TX Acetinado" },
-    { value: "preto_tx", label: "Preto TX Fosco" }
+    { value: "branco_tx", label: "Branco TX" },
+    { value: "preto_tx", label: "Preto TX" }
   ];
 
   /* =========================================================
@@ -599,7 +612,6 @@
       return { hex: "#" + h.toLowerCase(), note: "" };
     }
 
-    // Caso o usuário digite algo como "#020fx929" com caracteres extras
     const hexChars = trimmed.replace(/[^0-9a-fA-F]/g, "");
     if (hexChars.length >= 6) {
       const h6 = hexChars.slice(0, 6).toLowerCase();
@@ -615,67 +627,71 @@
         note: `Código "${trimmed}" completado para #${padded.toUpperCase()}`
       };
     }
-    return { hex: "#00e5ff", note: "Código inválido — usando #00E5FF" };
+    return { hex: "#00e5ff", note: "Usando cor padrão" };
   }
 
   /* =========================================================
-     ESTADO INICIAL
+     ESTADO INICIAL COM NOVAS LÓGICAS E CAMPO DE OFFSET
      ========================================================= */
   let state = {
-    viewMode: "solid", // "solid" | "wire"
+    viewMode: "solid",
     selectedId: null,
     editingId: null,
     cam: {
-      rotX: 0.48,
-      rotY: -0.62,
-      zoom: 0.72,
+      rotX: 0.52,
+      rotY: -0.68,
+      zoom: 0.58,
       panX: 0,
       panY: 0
     },
     pieces: [
       {
-        id: "p_lat_esq",
+        id: "p_1",
         name: "Lateral Esquerda",
-        h: 900,
-        w: 350,
+        h: 1500,
+        w: 320,
         t: 15,
         color: "#c8965a",
         texture: "carvalho",
         parentId: null,
-        side: "none"
+        side: "none",
+        offset: 0
       },
       {
-        id: "p_lat_dir",
+        id: "p_2",
         name: "Lateral Direita",
-        h: 900,
-        w: 350,
+        h: 1500,
+        w: 320,
         t: 15,
         color: "#c8965a",
         texture: "carvalho",
-        parentId: "p_lat_esq",
-        side: "right"
+        parentId: "p_1",
+        side: "right",
+        offset: 1470 // A lateral direita agora se afasta de fato no vão da base
       },
       {
-        id: "p_base",
+        id: "p_3",
         name: "Base Inferior (90°)",
         h: 15,
-        w: 335,
-        t: 570,
-        color: "#00e5ff",
+        w: 1470,
+        t: 320,
+        color: "#ffffff",
         texture: "none",
-        parentId: "p_lat_esq",
-        side: "bottom"
+        parentId: "p_1",
+        side: "bottom",
+        offset: 0
       },
       {
-        id: "p_topo",
+        id: "p_4",
         name: "Topo Superior (90°)",
         h: 15,
-        w: 335,
-        t: 570,
-        color: "#00e5ff",
+        w: 1470,
+        t: 320,
+        color: "#ffffff",
         texture: "none",
-        parentId: "p_lat_esq",
-        side: "top"
+        parentId: "p_1",
+        side: "top",
+        offset: 0
       }
     ]
   };
@@ -708,13 +724,10 @@
   }
 
   /* =========================================================
-     CÁLCULO DE POSIÇÃO E ENCAIXE EM 90° ENTRE PEÇAS
-     Eixos em mm:
-       X = largura / horizontal esquerda-direita
-       Y = altura / vertical (positivo para cima)
-       Z = profundidade / frente-trás
-     Cada peça possui dimensões locais [sx, sy, sz] e pode ser
-     rotacionada 90° em relação à peça base quando encaixada.
+     CÁLCULO GEOMÉTRICO 3D DA CAIXARIA E ENCAIXE A 90°
+     As peças possuem Altura, Largura e Espessura.
+     O algoritmo alinha as peças em caixaria (orientando a
+     placa deitada com espessura para cima/baixo se for topo ou base).
      ========================================================= */
   function computeBoxForPiece(piece, mapById, visited) {
     if (!visited) visited = new Set();
@@ -723,91 +736,77 @@
     }
     visited.add(piece.id);
 
-    // Dimensões base da própria peça
+    // Dimensões básicas da chapa
     let sx = Math.max(3, Number(piece.w) || 100);
     let sy = Math.max(3, Number(piece.h) || 100);
     let sz = Math.max(3, Number(piece.t) || 15);
+    const offset = Number(piece.offset) || 0;
 
     const parent = piece.parentId ? mapById.get(piece.parentId) : null;
     if (!parent || piece.side === "none") {
-      return { x: 0, y: 0, z: 0, sx, sy, sz };
+      // Peça base sem âncora: vertical de 1500mm na origem
+      return { x: 0, y: sy / 2, z: 0, sx, sy, sz };
     }
 
     const pBox = computeBoxForPiece(parent, mapById, visited);
-
-    // Ao encaixar em 90° em uma face da peça de referência,
-    // se a peça atual for uma placa fina (ex: espessura 15mm), orientamos sua espessura
-    // de modo natural para formar um encaixe de caixaria em 90° limpo e preciso.
-    const dims = [sx, sy, sz].sort((a, b) => a - b); // [menor(espessura), médio, maior]
-    const minD = dims[0];
-    const midD = dims[1];
-    const maxD = dims[2];
 
     let x = pBox.x;
     let y = pBox.y;
     let z = pBox.z;
 
+    // Se é prateleira, base ou topo, viramos em 90 graus (espessura vira a menor face)
+    const isPlacaHorizontal = ["top", "bottom"].includes(piece.side);
+
+    if (isPlacaHorizontal) {
+      // Ajuste para tampos e bases ficarem planos (horizontal) e alinhados
+      sx = Math.max(piece.w, piece.h); // pega a maior dimensão para a largura horizontal
+      sy = piece.t;                    // espessura vira a altura
+      sz = Math.min(piece.w, piece.h); // menor dimensão vira profundidade
+    }
+
     switch (piece.side) {
-      case "right": {
-        // Encaixa no lado direito (+X) da peça referência
-        sx = minD;
-        sy = Math.max(sy, pBox.sy);
-        sz = Math.max(sz, pBox.sz);
-        x = pBox.x + pBox.sx / 2 + sx / 2;
+      case "right":
+        // Lateral Direita: se afasta na horizontal (X) na medida do vão, alinhada com as bases
+        x = pBox.x + (offset > 0 ? offset + sx/2 : pBox.sx / 2 + sx / 2);
         y = pBox.y;
         z = pBox.z;
         break;
-      }
-      case "left": {
-        // Encaixa no lado esquerdo (-X) da peça referência
-        sx = minD;
-        sy = Math.max(sy, pBox.sy);
-        sz = Math.max(sz, pBox.sz);
-        x = pBox.x - pBox.sx / 2 - sx / 2;
+      case "left":
+        // Lateral Esquerda: se afasta para o outro lado
+        x = pBox.x - (offset > 0 ? offset + sx/2 : pBox.sx / 2 + sx / 2);
         y = pBox.y;
         z = pBox.z;
         break;
-      }
-      case "top": {
-        // Encaixa no topo (+Y) da peça referência em 90°
-        sy = minD;
-        sx = Math.max(maxD, pBox.sx);
-        sz = Math.min(midD, pBox.sz);
-        x = pBox.x;
-        y = pBox.y + pBox.sy / 2 + sy / 2;
+      case "top":
+        // Topo Superior ou Prateleira no vão (Y)
+        x = pBox.x + (offset !== 0 ? offset : (sx / 2) - (pBox.sx / 2));
+        y = pBox.y + pBox.sy / 2 - sy / 2; // deitado no topo
         z = pBox.z;
         break;
-      }
-      case "bottom": {
-        // Encaixa na base (-Y) da peça referência em 90°
-        sy = minD;
-        sx = Math.max(maxD, pBox.sx);
-        sz = Math.min(midD, pBox.sz);
-        x = pBox.x;
-        y = pBox.y - pBox.sy / 2 - sy / 2;
+      case "bottom":
+        // Base Inferior (Y)
+        x = pBox.x + (offset !== 0 ? offset : (sx / 2) - (pBox.sx / 2));
+        y = pBox.y - pBox.sy / 2 + sy / 2; // deitado na base
         z = pBox.z;
         break;
-      }
-      case "back": {
-        // Encaixa atrás (-Z) da peça referência em 90°
-        sz = minD;
-        sx = Math.max(maxD, pBox.sx);
-        sy = Math.max(midD, pBox.sy);
+      case "back":
+        // Fundo (Z)
+        sz = piece.t;
+        sx = Math.max(piece.w, pBox.sx);
+        sy = Math.max(piece.h, pBox.sy);
         x = pBox.x;
         y = pBox.y;
-        z = pBox.z - pBox.sz / 2 - sz / 2;
+        z = pBox.z - pBox.sz / 2 - sz / 2 + offset;
         break;
-      }
-      case "front": {
-        // Encaixa na frente (+Z) da peça referência em 90°
-        sz = minD;
-        sx = Math.max(maxD, pBox.sx);
-        sy = Math.max(midD, pBox.sy);
+      case "front":
+        // Frente (Z)
+        sz = piece.t;
+        sx = Math.max(piece.w, pBox.sx);
+        sy = Math.max(piece.h, pBox.sy);
         x = pBox.x;
         y = pBox.y;
-        z = pBox.z + pBox.sz / 2 + sz / 2;
+        z = pBox.z + pBox.sz / 2 + sz / 2 + offset;
         break;
-      }
     }
 
     return { x, y, z, sx, sy, sz };
@@ -825,7 +824,7 @@
   }
 
   /* =========================================================
-     TEXTURAS PROCEDURAIS DE MDF
+     PATTERNS PROCEDURAIS DE MDF
      ========================================================= */
   const patternCache = new Map();
 
@@ -840,29 +839,23 @@
     const octx = off.getContext("2d");
 
     if (textureKey === "branco_tx") {
-      octx.fillStyle = baseHex || "#f4f6f8";
+      octx.fillStyle = baseHex || "#f3f5f7";
       octx.fillRect(0, 0, 64, 64);
-      octx.fillStyle = "rgba(0,0,0,0.03)";
-      for (let i = 0; i < 64; i += 4) {
-        octx.fillRect(0, i, 64, 1);
-      }
+      octx.fillStyle = "rgba(0,0,0,0.025)";
+      for (let i = 0; i < 64; i += 4) octx.fillRect(0, i, 64, 1);
     } else if (textureKey === "preto_tx") {
-      octx.fillStyle = baseHex || "#181a1f";
+      octx.fillStyle = baseHex || "#14151a";
       octx.fillRect(0, 0, 64, 64);
-      octx.fillStyle = "rgba(255,255,255,0.04)";
-      for (let i = 0; i < 64; i += 3) {
-        octx.fillRect(i, 0, 1, 64);
-      }
+      octx.fillStyle = "rgba(255,255,255,0.035)";
+      for (let i = 0; i < 64; i += 3) octx.fillRect(i, 0, 1, 64);
     } else {
-      // Amadeirado (carvalho, freijo, nogueira)
       octx.fillStyle = baseHex || "#c8965a";
       octx.fillRect(0, 0, 64, 64);
       for (let y = 0; y < 64; y += 2) {
-        const wave = Math.sin(y * 0.25) * 4;
-        octx.strokeStyle = (y % 4 === 0) ? "rgba(45, 22, 5, 0.22)" : "rgba(255, 235, 200, 0.10)";
-        octx.lineWidth = 1.2;
-        octx.beginPath();
-        octx.moveTo(0, y);
+        const wave = Math.sin(y * 0.2) * 4;
+        octx.strokeStyle = (y % 4 === 0) ? "rgba(42, 21, 5, 0.2)" : "rgba(255, 230, 195, 0.08)";
+        octx.lineWidth = 1;
+        octx.beginPath(); octx.moveTo(0, y);
         octx.bezierCurveTo(20, y + wave, 44, y - wave, 64, y);
         octx.stroke();
       }
@@ -874,7 +867,7 @@
   }
 
   /* =========================================================
-     MOTOR 3D EM CANVAS (ROTAÇÃO, PROJEÇÃO, SÓLIDO & LINHA)
+     RENDERIZADOR DE CENA 3D COM CONTORNO TÉCNICO
      ========================================================= */
   const canvas = document.getElementById("view3d");
   const ctx = canvas.getContext("2d");
@@ -892,20 +885,18 @@
   }
 
   function projectPoint(x, y, z, center, scale) {
-    // Rotação em Y
     const cosY = Math.cos(state.cam.rotY);
     const sinY = Math.sin(state.cam.rotY);
     const x1 = x * cosY - z * sinY;
     const z1 = x * sinY + z * cosY;
 
-    // Rotação em X (Y positivo em mm aponta para cima; na tela Y cresce para baixo)
     const cosX = Math.cos(state.cam.rotX);
     const sinX = Math.sin(state.cam.rotX);
     const y2 = y * cosX - z1 * sinX;
     const z2 = y * sinX + z1 * cosX;
 
-    const fov = 950;
-    const persp = fov / Math.max(240, fov + z2 * scale);
+    const fov = 1000;
+    const persp = fov / Math.max(200, fov + z2 * scale);
 
     return {
       sx: center.x + state.cam.panX + x1 * scale * persp,
@@ -965,44 +956,35 @@
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, w, h);
 
-    const center = { x: w * 0.5, y: h * 0.56 };
-    const scale = 0.24 * state.cam.zoom;
+    const center = { x: w * 0.5, y: h * 0.55 };
+    const scale = 0.21 * state.cam.zoom;
 
-    // Grade técnica no piso (Y = -450 aproximado da base)
-    ctx.strokeStyle = "#111922";
+    // Piso técnico escuro (Y = 0)
+    ctx.strokeStyle = "#0b1016";
     ctx.lineWidth = 1;
     const gridStep = 150;
-    const floorY = -450;
-    for (let g = -600; g <= 600; g += gridStep) {
-      const pA = projectPoint(g, floorY, -600, center, scale);
-      const pB = projectPoint(g, floorY, 600, center, scale);
-      ctx.beginPath();
-      ctx.moveTo(pA.sx, pA.sy);
-      ctx.lineTo(pB.sx, pB.sy);
-      ctx.stroke();
+    for (let g = -1000; g <= 1000; g += gridStep) {
+      const pA = projectPoint(g, 0, -1000, center, scale);
+      const pB = projectPoint(g, 0, 1000, center, scale);
+      ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
 
-      const pC = projectPoint(-600, floorY, g, center, scale);
-      const pD = projectPoint(600, floorY, g, center, scale);
-      ctx.beginPath();
-      ctx.moveTo(pC.sx, pC.sy);
-      ctx.lineTo(pD.sx, pD.sy);
-      ctx.stroke();
+      const pC = projectPoint(-1000, 0, g, center, scale);
+      const pD = projectPoint(1000, 0, g, center, scale);
+      ctx.beginPath(); ctx.moveTo(pC.sx, pC.sy); ctx.lineTo(pD.sx, pD.sy); ctx.stroke();
     }
 
-    // Eixos X (vermelho), Y (verde), Z (azul)
-    const origin = projectPoint(0, floorY, 0, center, scale);
-    const axX = projectPoint(220, floorY, 0, center, scale);
-    const axY = projectPoint(0, floorY + 220, 0, center, scale);
-    const axZ = projectPoint(0, floorY, 220, center, scale);
+    // Eixos base
+    const origin = projectPoint(0, 0, 0, center, scale);
+    const axX = projectPoint(120, 0, 0, center, scale);
+    const axY = projectPoint(0, 120, 0, center, scale);
+    const axZ = projectPoint(0, 0, 120, center, scale);
 
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#ff4d4d";
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#ff3333";
     ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axX.sx, axX.sy); ctx.stroke();
-
-    ctx.strokeStyle = "#4dff88";
+    ctx.strokeStyle = "#33ff33";
     ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axY.sx, axY.sy); ctx.stroke();
-
-    ctx.strokeStyle = "#4da6ff";
+    ctx.strokeStyle = "#3333ff";
     ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axZ.sx, axZ.sy); ctx.stroke();
 
     const items = computeAllBoxes();
@@ -1015,15 +997,13 @@
       renderables.push({ piece, box, proj, avgDepth });
     });
 
-    // Ordena do mais distante para o mais próximo
     renderables.sort((a, b) => a.avgDepth - b.avgDepth);
 
-    renderables.forEach(({ piece, proj }) => {
+    renderables.forEach(({ piece, box, proj }) => {
       const isSelected = piece.id === state.selectedId;
-      const baseColor = piece.color || "#00e5ff";
+      const baseColor = piece.color || "#c8965a";
 
       if (state.viewMode === "solid") {
-        // Ordena faces da caixa por profundidade
         const orderedFaces = FACES.map(f => {
           const zMean = f.idx.reduce((s, i) => s + proj[i].depth, 0) / 4;
           return { ...f, zMean };
@@ -1042,22 +1022,22 @@
           if (pat) {
             ctx.fillStyle = pat;
             ctx.fill();
-            ctx.fillStyle = face.shade >= 1 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.22)";
+            ctx.fillStyle = face.shade >= 1 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.18)";
             ctx.fill();
           } else {
             ctx.fillStyle = shadeHex(baseColor, face.shade);
             ctx.fill();
           }
 
-          ctx.strokeStyle = isSelected ? "#ffffff" : "rgba(0,0,0,0.45)";
+          ctx.strokeStyle = isSelected ? "#ffffff" : "rgba(0,0,0,0.4)";
           ctx.lineWidth = isSelected ? 2 : 1;
           ctx.stroke();
         });
       }
 
-      // Arestas / Traçado em Linha (sempre nítido no modo linha, e destaque se selecionada)
-      ctx.strokeStyle = isSelected ? "#ffffff" : (state.viewMode === "wire" ? baseColor : "rgba(255,255,255,0.22)");
-      ctx.lineWidth = isSelected ? 2.4 : (state.viewMode === "wire" ? 1.6 : 0.9);
+      // Arestas técnica no modo Linha
+      ctx.strokeStyle = isSelected ? "#ffffff" : (state.viewMode === "wire" ? baseColor : "rgba(255,255,255,0.2)");
+      ctx.lineWidth = isSelected ? 2.5 : (state.viewMode === "wire" ? 1.5 : 0.8);
 
       EDGES.forEach(([a, b]) => {
         ctx.beginPath();
@@ -1066,7 +1046,7 @@
         ctx.stroke();
       });
 
-      // Rótulo central da peça
+      // Nome da peça em posição de volume
       const mid = proj.reduce((acc, p) => ({ sx: acc.sx + p.sx / 8, sy: acc.sy + p.sy / 8 }), { sx: 0, sy: 0 });
       ctx.font = isSelected ? "bold 11px sans-serif" : "10px sans-serif";
       ctx.textAlign = "center";
@@ -1074,7 +1054,6 @@
       ctx.fillText(piece.name, mid.sx, mid.sy);
     });
 
-    // Atualiza métricas HUD
     let totalAreaM2 = 0;
     state.pieces.forEach(p => {
       const hM = (Number(p.h) || 0) / 1000;
@@ -1086,7 +1065,7 @@
   }
 
   /* =========================================================
-     CONTROLE DE TOQUE / MOUSE NA CÂMERA 3D
+     INTERAÇÃO DE CAM & TOQUE
      ========================================================= */
   let dragging = false;
   let lastX = 0;
@@ -1108,18 +1087,17 @@
     lastY = e.clientY;
     movedDist += Math.hypot(dx, dy);
 
-    state.cam.rotY += dx * 0.008;
-    state.cam.rotX = Math.max(-1.3, Math.min(1.3, state.cam.rotX + dy * 0.008));
+    state.cam.rotY += dx * 0.007;
+    state.cam.rotX = Math.max(-1.3, Math.min(1.3, state.cam.rotX + dy * 0.007));
     drawScene();
   });
 
   window.addEventListener("pointerup", () => {
-    if (dragging && movedDist < 6) {
-      // Toque simples alterna seleção de peça
+    if (dragging && movedDist < 5) {
       if (state.pieces.length > 0) {
         const curIdx = state.pieces.findIndex(p => p.id === state.selectedId);
         const nextIdx = (curIdx + 1) % state.pieces.length;
-        state.selectedId = state.pieces[nextIdx].id;
+        state.selectedId = state.pieces[nextIdx]?.id || null;
         renderPiecesList();
         drawScene();
       }
@@ -1130,13 +1108,13 @@
 
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    state.cam.zoom = Math.max(0.25, Math.min(2.2, state.cam.zoom + (e.deltaY > 0 ? -0.08 : 0.08)));
+    state.cam.zoom = Math.max(0.2, Math.min(3, state.cam.zoom + (e.deltaY > 0 ? -0.06 : 0.06)));
     drawScene();
     saveState();
   }, { passive: false });
 
   /* =========================================================
-     INTERFACE: FORMULÁRIO, CORES E LISTA DE PEÇAS
+     GESTÃO DO FORMULÁRIO E EVENTOS
      ========================================================= */
   const elName = document.getElementById("pName");
   const elTexture = document.getElementById("pTexture");
@@ -1145,6 +1123,7 @@
   const elThick = document.getElementById("pThick");
   const elParent = document.getElementById("pParent");
   const elSide = document.getElementById("pSide");
+  const elOffset = document.getElementById("pOffset");
   const elPicker = document.getElementById("pColorPicker");
   const elColorText = document.getElementById("pColorText");
   const elColorNote = document.getElementById("colorNote");
@@ -1190,12 +1169,13 @@
 
     const nextNum = state.pieces.length + 1;
     elName.value = `Peça ${nextNum}`;
-    elHeight.value = 600;
-    elWidth.value = 350;
+    elHeight.value = 1500;
+    elWidth.value = 320;
     elThick.value = 15;
     elTexture.value = "none";
-    elColorText.value = "#00e5ff";
-    elPicker.value = "#00e5ff";
+    elColorText.value = "#c8965a";
+    elPicker.value = "#c8965a";
+    elOffset.value = 0;
     elColorNote.textContent = "";
 
     refreshParentSelect(null);
@@ -1223,6 +1203,7 @@
     elTexture.value = piece.texture || "none";
     elColorText.value = piece.color || "#00e5ff";
     elPicker.value = sanitizeColorInput(piece.color || "#00e5ff").hex;
+    elOffset.value = piece.offset || 0;
     elColorNote.textContent = "";
 
     refreshParentSelect(piece.id);
@@ -1235,13 +1216,14 @@
 
   document.getElementById("btnSavePiece").addEventListener("click", () => {
     const name = (elName.value || "").trim() || `Peça ${state.pieces.length + 1}`;
-    const h = Math.max(10, Number(elHeight.value) || 100);
-    const w = Math.max(10, Number(elWidth.value) || 100);
+    const h = Math.max(5, Number(elHeight.value) || 100);
+    const w = Math.max(5, Number(elWidth.value) || 100);
     const t = Math.max(3, Number(elThick.value) || 15);
     const cleanHex = syncColorFromText();
     const texture = elTexture.value;
     const parentId = elParent.value || null;
     const side = parentId ? (elSide.value === "none" ? "right" : elSide.value) : "none";
+    const offset = Number(elOffset.value) || 0;
 
     if (state.editingId) {
       const target = state.pieces.find(p => p.id === state.editingId);
@@ -1254,6 +1236,7 @@
         target.texture = texture;
         target.parentId = parentId;
         target.side = side;
+        target.offset = offset;
       }
       resetFormToCreate();
     } else {
@@ -1266,7 +1249,8 @@
         color: cleanHex,
         texture,
         parentId,
-        side
+        side,
+        offset
       };
       state.pieces.push(newPiece);
       state.selectedId = newPiece.id;
@@ -1299,7 +1283,7 @@
     state.pieces.forEach(p => byId.set(p.id, p));
 
     if (state.pieces.length === 0) {
-      container.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Nenhuma peça adicionada ainda. Crie uma peça acima ou carregue uma receita de móvel.</div>`;
+      container.innerHTML = `<div style="font-size:0.85rem; color:var(--muted);">Nenhuma peça no móvel. Clique em '+ Nova Peça' ou carregue um exemplo na receita.</div>`;
       return;
     }
 
@@ -1315,34 +1299,31 @@
       top.className = "piece-top";
       top.innerHTML = `
         <span class="piece-name">${piece.name}</span>
-        <span class="piece-dims">Alt ${piece.h} × Larg ${piece.w} × Esp ${piece.t} mm</span>
+        <span class="piece-dims">${piece.h}×${piece.w}×${piece.t} mm (MDF)</span>
       `;
 
       const attach = document.createElement("div");
       attach.className = "piece-attach";
       attach.textContent = parentObj
-        ? `Encaixe 90° em "${parentObj.name}" → ${sideLabel} | ${texLabel}`
-        : `Posição Base na Origem | ${texLabel}`;
+        ? `A 90° em "${parentObj.name}" | ${sideLabel} (Vão: ${piece.offset || 0}mm) | ${texLabel}`
+        : `Posição base (sem âncora) | ${texLabel}`;
 
       const controls = document.createElement("div");
       controls.className = "piece-controls";
 
-      // Box de cor direto no cartão da peça
       const cPicker = document.createElement("input");
       cPicker.type = "color";
       cPicker.value = sanitizeColorInput(piece.color).hex;
-      cPicker.title = "Escolher cor com o dedo";
 
       const cInput = document.createElement("input");
       cInput.type = "text";
-      cInput.value = piece.color || "#00e5ff";
-      cInput.style.width = "88px";
-      cInput.style.background = "#06080b";
-      cInput.style.color = "#eef8ff";
-      cInput.style.border = "1px solid var(--line)";
+      cInput.value = piece.color || "#c8965a";
+      cInput.style.width = "82px";
+      cInput.style.background = "#040608";
+      cInput.style.color = "#fff";
+      cInput.style.border = "1.5px solid var(--line)";
       cInput.style.borderRadius = "8px";
       cInput.style.padding = "4px 6px";
-      cInput.style.fontFamily = "monospace";
       cInput.style.fontSize = "0.75rem";
 
       cPicker.addEventListener("input", () => {
@@ -1361,7 +1342,7 @@
         drawScene();
       });
 
-      // Seletor rápido de lado em 90°
+      // Seletor rápido de lado
       const sideSel = document.createElement("select");
       SIDES.forEach(s => {
         const o = document.createElement("option");
@@ -1373,10 +1354,6 @@
       sideSel.addEventListener("change", () => {
         piece.side = sideSel.value;
         if (piece.side === "none") piece.parentId = null;
-        else if (!piece.parentId) {
-          const other = state.pieces.find(o => o.id !== piece.id);
-          if (other) piece.parentId = other.id;
-        }
         saveState();
         renderPiecesList();
         drawScene();
@@ -1427,7 +1404,7 @@
   }
 
   /* =========================================================
-     MODO SÓLIDO VS TRAÇADO EM LINHA & CÂMERA
+     SÓLIDO / TRAÇADO EM LINHA E CAMERA
      ========================================================= */
   const btnSolid = document.getElementById("modeSolid");
   const btnWire = document.getElementById("modeWire");
@@ -1449,45 +1426,47 @@
   });
 
   document.getElementById("zoomIn").addEventListener("click", () => {
-    state.cam.zoom = Math.min(2.2, state.cam.zoom + 0.14);
+    state.cam.zoom = Math.min(3, state.cam.zoom + 0.12);
     drawScene();
     saveState();
   });
 
   document.getElementById("zoomOut").addEventListener("click", () => {
-    state.cam.zoom = Math.max(0.25, state.cam.zoom - 0.14);
+    state.cam.zoom = Math.max(0.15, state.cam.zoom - 0.12);
     drawScene();
     saveState();
   });
 
   document.getElementById("camReset").addEventListener("click", () => {
-    state.cam = { rotX: 0.48, rotY: -0.62, zoom: 0.72, panX: 0, panY: 0 };
+    state.cam = { rotX: 0.52, rotY: -0.68, zoom: 0.58, panX: 0, panY: 0 };
     drawScene();
     saveState();
   });
 
   /* =========================================================
-     RECEITA / IMPORTADOR DE MÓVEL
+     PRESETS DO MÓVEL E PLANO DE CORTE COMPLETO
      ========================================================= */
   const PRESETS = {
     shelf: [
-      "Lateral Esquerda | 1500x320x15 | #c8965a | - | none | carvalho",
-      "Lateral Direita | 1500x320x15 | #c8965a | Lateral Esquerda | right | carvalho",
-      "Base Estante | 15x305x770 | #00e5ff | Lateral Esquerda | bottom | none",
-      "Prateleira Meio | 15x305x770 | #00e5ff | Lateral Esquerda | right | none",
-      "Topo Estante | 15x305x770 | #00e5ff | Lateral Esquerda | top | none"
+      "Lateral Esquerda | 1500 | 320 | 15 | #c8965a | none | 0 | carvalho",
+      "Lateral Direita | 1500 | 320 | 15 | #c8965a | right | 1470 | carvalho",
+      "Base Estante | 15 | 1470 | 320 | #ffffff | bottom | 0 | none",
+      "Prateleira 1 | 15 | 1470 | 320 | #ffffff | top | 0 | none",
+      "Prateleira 2 | 15 | 1470 | 320 | #ffffff | back | -200 | none", // recuadas
+      "Prateleira 3 | 15 | 1470 | 320 | #00e5ff | front | 200 | none"
     ].join("\n"),
     shoe: [
-      "Lateral Esq Sapateira | 650x340x15 | #8d5828 | - | none | nogueira",
-      "Lateral Dir Sapateira | 650x340x15 | #8d5828 | Lateral Esq Sapateira | right | nogueira",
-      "Base Sapateira | 15x325x670 | #ffb300 | Lateral Esq Sapateira | bottom | none",
-      "Tampo Assento | 18x340x700 | #f4f6f8 | Lateral Esq Sapateira | top | branco_tx"
+      "Lat Esq Sapateira | 650 | 340 | 15 | #8d5828 | none | 0 | nogueira",
+      "Lat Dir Sapateira | 650 | 340 | 15 | #8d5828 | right | 950 | nogueira",
+      "Base Sapateira | 15 | 950 | 320 | #ffb300 | bottom | 0 | none",
+      "Prateleira Meio | 15 | 950 | 300 | #ffb300 | top | 0 | none",
+      "Assento Topo | 18 | 980 | 340 | #f4f6f8 | top | 0 | branco_tx"
     ].join("\n"),
     rack: [
-      "Painel Base Rack | 15x400x1400 | #181a1f | - | none | preto_tx",
-      "Lateral Esq Rack | 420x400x15 | #b5814b | Painel Base Rack | left | freijo",
-      "Lateral Dir Rack | 420x400x15 | #b5814b | Painel Base Rack | right | freijo",
-      "Tampo Superior Rack | 18x400x1430 | #00e5ff | Painel Base Rack | top | none"
+      "Base Rack | 15 | 1600 | 400 | #14151a | none | 0 | preto_tx",
+      "Lateral Esquerda | 450 | 400 | 15 | #b5814b | left | 10 | freijo",
+      "Lateral Direita | 450 | 400 | 15 | #b5814b | right | 1575 | freijo",
+      "Tampo Superior | 18 | 1600 | 400 | #b5814b | top | 0 | freijo"
     ].join("\n")
   };
 
@@ -1517,24 +1496,23 @@
     lines.forEach((line, idx) => {
       const parts = line.split("|").map(s => s.trim());
       const name = parts[0] || `Peça ${idx + 1}`;
-      const dimsMatch = (parts[1] || "600x350x15").match(/(\d+(?:[.,]\d+)?)\s*[xX*]\s*(\d+(?:[.,]\d+)?)\s*[xX*]\s*(\d+(?:[.,]\d+)?)/);
-      const h = dimsMatch ? Math.max(10, Number(dimsMatch[1].replace(",", "."))) : 600;
-      const w = dimsMatch ? Math.max(10, Number(dimsMatch[2].replace(",", "."))) : 350;
-      const t = dimsMatch ? Math.max(3, Number(dimsMatch[3].replace(",", "."))) : 15;
+      const h = Math.max(5, Number(parts[1]) || 1500);
+      const w = Math.max(5, Number(parts[2]) || 320);
+      const t = Math.max(3, Number(parts[3]) || 15);
 
-      const color = sanitizeColorInput(parts[2] || "#00e5ff").hex;
-      const refName = (parts[3] || "").trim();
-      const sideRaw = (parts[4] || "none").toLowerCase().trim();
+      const color = sanitizeColorInput(parts[4] || "#c8965a").hex;
+      const sideRaw = (parts[5] || "none").toLowerCase().trim();
       const validSide = SIDES.some(s => s.value === sideRaw) ? sideRaw : "none";
-      const texRaw = (parts[5] || "none").toLowerCase().trim();
+      const offset = Number(parts[6]) || 0;
+      const texRaw = (parts[7] || "none").toLowerCase().trim();
       const validTex = TEXTURES.some(tx => tx.value === texRaw) ? texRaw : "none";
 
       const id = uid();
       nameToId.set(name.toLowerCase(), id);
 
       let parentId = null;
-      if (refName && refName !== "-" && refName.toLowerCase() !== "nenhuma") {
-        parentId = nameToId.get(refName.toLowerCase()) || (newPieces[0] ? newPieces[0].id : null);
+      if (idx > 0 && validSide !== "none") {
+        parentId = newPieces[0].id; // Conecta à peça-base de referência principal
       }
 
       newPieces.push({
@@ -1546,12 +1524,13 @@
         color,
         texture: validTex,
         parentId,
-        side: parentId ? (validSide === "none" ? "right" : validSide) : "none"
+        side: validSide,
+        offset
       });
     });
 
     state.pieces = newPieces;
-    state.selectedId = newPieces[0] ? newPieces[0].id : null;
+    state.selectedId = newPieces[0]?.id || null;
     resetFormToCreate();
     saveState();
     renderPiecesList();
@@ -1561,7 +1540,6 @@
 
   window.addEventListener("resize", drawScene);
 
-  // Inicialização
   loadState();
   if (state.viewMode === "wire") {
     btnWire.classList.add("active");
