@@ -138,11 +138,11 @@
         <!-- Exibição do Saldo Ilustrativo -->
         <div class="bg-black/15 border border-white/10 rounded-2xl p-4 backdrop-blur-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-purple-200">Saldo ilustrativo disponível</span>
+            <span class="text-xs font-medium text-purple-200">Saldo disponível</span>
             <i data-lucide="sparkles" class="w-4 h-4 text-purple-300"></i>
           </div>
           <div id="saldoDisplay" class="text-3xl font-extrabold tracking-tight mt-1 transition-all">
-            R$ 150,00
+            R$ 36.500,50
           </div>
         </div>
       </header>
@@ -182,8 +182,8 @@
         <!-- Banner de mensagem divertida dos atalhos -->
         <div id="atalhoToast" class="hidden mt-3 bg-purple-50 border border-purple-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs text-purple-950">
           <div class="flex items-center gap-2">
-            <span class="text-base" id="atalhoEmoji">😂</span>
-            <span id="atalhoTexto" class="font-medium leading-snug">Mensagem divertida aqui!</span>
+            <span class="text-base" id="atalhoEmoji">💰</span>
+            <span id="atalhoTexto" class="font-medium leading-snug">Mensagem aqui!</span>
           </div>
           <button type="button" onclick="document.getElementById('atalhoToast').classList.add('hidden')" class="text-purple-400 hover:text-purple-700 p-1">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -197,28 +197,28 @@
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3b0764] flex items-center gap-1.5">
               <i data-lucide="wand-2" class="w-4 h-4 text-[#7e22ce]"></i>
-              Painel da Brincadeira
+              Painel
             </h2>
-            <span class="text-[10px] font-semibold text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">Com som 🔔</span>
+            <span class="text-[10px] font-semibold text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full"> 🔔</span>
           </div>
 
           <div class="space-y-3">
             <div>
               <label for="remetenteInput" class="block text-xs font-semibold text-slate-700 mb-1">
-                Quem mandou na brincadeira?
+                
               </label>
               <input
                 id="remetenteInput"
                 type="text"
                 value="Prêmio Misterioso"
-                placeholder="Ex: Silvio Santos, Pix Premiado..."
+                placeholder="Ex: Marcelo Santos, Pix Premiado..."
                 class="w-full px-3.5 py-2.5 bg-white border border-purple-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#a855f7] focus:border-transparent transition"
               />
             </div>
 
             <div>
               <label for="valorInput" class="block text-xs font-semibold text-slate-700 mb-1">
-                Valor fictício (R$)
+                Valor (R$)
               </label>
               <div class="relative">
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-purple-600">R$</span>
@@ -249,7 +249,7 @@
                 class="flex-1 bg-gradient-to-r from-[#7e22ce] to-[#a855f7] hover:from-[#6b21a8] hover:to-[#9333ea] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md shadow-purple-600/25 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <i data-lucide="bell-ring" class="w-4 h-4"></i>
-                Simular Recebimento
+                  Recebimento
               </button>
 
               <button
@@ -271,7 +271,7 @@
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
             <i data-lucide="history" class="w-4 h-4 text-[#7e22ce]"></i>
-            Histórico Fictício
+            Histórico
           </h2>
           <span id="contadorHistorico" class="text-[11px] font-semibold text-slate-400">1 registro</span>
         </div>
@@ -284,8 +284,8 @@
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 truncate">Saldo Inicial de Boas-Vindas</p>
-                <p class="text-[11px] text-slate-400">Simulação • Hoje</p>
+                <p class="text-xs font-bold text-slate-800 truncate">Saldo Inicial</p>
+                <p class="text-[11px] text-slate-400">• Hoje</p>
               </div>
             </div>
             <div class="text-right shrink-0 ml-2">
@@ -296,7 +296,7 @@
 
         <!-- Aviso legal/educativo discreto no rodapé -->
         <p class="text-center text-[10px] text-slate-400 mt-6 leading-relaxed">
-          Aplicativo fictício desenvolvido apenas para entretenimento e demonstração visual. Nenhuma transação financeira real é realizada.
+          💻💸💳📥💰🔐
         </p>
       </section>
 
@@ -308,7 +308,7 @@
     lucide.createIcons();
 
     // Estado da aplicação
-    const SALDO_INICIAL = 150.00;
+    const SALDO_INICIAL = 36.500.50;
     let saldoAtual = SALDO_INICIAL;
     let saldoOculto = false;
     let notifTimeout = null;
