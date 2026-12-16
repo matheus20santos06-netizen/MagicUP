@@ -1,1716 +1,556 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>CUBO-MATH — Núcleo de Aprendizado</title>
-<style>
-  :root {
-    --bot-color: #00f0ff;
-    --line-color: #1f3b4d;
-    --text-color: #e6fbff;
-    --bg-color: #000000;
-  }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    min-height: 100%;
-    background-color: #000000;
-    color: var(--text-color);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-
-  .app-shell {
-    width: 100%;
-    max-width: 820px;
-    margin: 0 auto;
-    padding: 10px 12px 32px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  /* Barra Superior */
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    border: 1.5px solid var(--line-color);
-    border-radius: 14px;
-    background: #050505;
-  }
-
-  .brand-area {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .brand-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 4px;
-    background: var(--bot-color);
-    box-shadow: 0 0 10px var(--bot-color);
-    flex-shrink: 0;
-  }
-
-  .brand-title {
-    font-weight: 800;
-    font-size: 0.98rem;
-    letter-spacing: 0.5px;
-    color: var(--text-color);
-  }
-
-  .top-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .icon-btn {
-    background: #0b0b0b;
-    color: var(--text-color);
-    border: 1.5px solid var(--line-color);
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    transition: transform 0.12s ease, border-color 0.15s ease;
-  }
-
-  .icon-btn:active {
-    transform: scale(0.96);
-  }
-
-  .icon-btn.active {
-    border-color: var(--bot-color);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--bot-color) 35%, transparent);
-  }
-
-  /* Seletor de Dificuldade */
-  .difficulty-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .diff-btn {
-    background: #070707;
-    color: var(--text-color);
-    border: 1.5px solid var(--line-color);
-    border-radius: 12px;
-    padding: 8px 6px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.15s ease;
-  }
-
-  .diff-btn small {
-    display: block;
-    font-size: 0.68rem;
-    font-weight: 500;
-    opacity: 0.8;
-    margin-top: 2px;
-  }
-
-  .diff-btn.selected {
-    border-color: var(--bot-color);
-    background: color-mix(in srgb, var(--bot-color) 14%, #000000);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--bot-color) 25%, transparent);
-  }
-
-  /* Trilha Sequencial */
-  .track-card {
-    border: 1.5px solid var(--line-color);
-    border-radius: 14px;
-    padding: 10px 12px;
-    background: #050505;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .track-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .track-nodes {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 4px 2px;
-    scrollbar-width: thin;
-  }
-
-  .node-btn {
-    min-width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    border: 1.5px solid var(--line-color);
-    background: #0a0a0a;
-    color: var(--text-color);
-    font-size: 0.75rem;
-    font-weight: 800;
-    cursor: pointer;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .node-btn.current {
-    border-color: var(--bot-color);
-    box-shadow: 0 0 10px var(--bot-color);
-    transform: scale(1.06);
-  }
-
-  .node-btn.done-ok {
-    background: color-mix(in srgb, var(--bot-color) 24%, #000000);
-    border-color: var(--bot-color);
-  }
-
-  .node-btn.done-err {
-    border-color: #ff5252;
-    background: rgba(255, 82, 82, 0.18);
-  }
-
-  /* Área Central do Robô Cúbico */
-  .bot-stage {
-    border: 1.5px solid var(--line-color);
-    border-radius: 16px;
-    background: #030303;
-    padding: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .canvas-box {
-    width: 124px;
-    height: 124px;
-    min-width: 124px;
-    min-height: 124px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000000;
-    border-radius: 14px;
-    border: 1px solid var(--line-color);
-  }
-
-  #botCanvas {
-    width: 120px;
-    height: 120px;
-    display: block;
-  }
-
-  .bot-speech {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .bot-mood-tag {
-    display: inline-block;
-    align-self: flex-start;
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--bot-color);
-    color: var(--bot-color);
-  }
-
-  .bot-msg {
-    font-size: 0.88rem;
-    line-height: 1.38;
-    color: var(--text-color);
-    word-wrap: break-word;
-  }
-
-  .stats-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.74rem;
-    opacity: 0.9;
-  }
-
-  /* Cartão da Questão */
-  .question-card {
-    border: 1.5px solid var(--line-color);
-    border-radius: 16px;
-    background: #050505;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .q-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--line-color);
-  }
-
-  .q-topic {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--bot-color);
-  }
-
-  .q-prop {
-    font-size: 0.72rem;
-    padding: 3px 8px;
-    border-radius: 8px;
-    border: 1px solid var(--line-color);
-    background: #0a0a0a;
-  }
-
-  .q-text {
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.45;
-    color: var(--text-color);
-  }
-
-  .q-formula-highlight {
-    font-family: "Courier New", Courier, monospace;
-    font-size: 0.95rem;
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px dashed var(--line-color);
-    background: #090909;
-    color: var(--bot-color);
-  }
-
-  .options-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  @media (min-width: 560px) {
-    .options-grid {
-      grid-template-columns: 1fr 1fr;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NUBANK</title>
+  <!-- Tailwind CSS para estilização moderna e responsiva -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --roxo-escuro: #3b0764;
+      --roxo-principal: #7e22ce;
+      --roxo-claro: #a855f7;
     }
-  }
 
-  .opt-btn {
-    width: 100%;
-    text-align: left;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1.5px solid var(--line-color);
-    background: #090909;
-    color: var(--text-color);
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: transform 0.1s ease, border-color 0.15s ease;
-  }
-
-  .opt-btn:active {
-    transform: scale(0.98);
-  }
-
-  .opt-letter {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    border: 1px solid var(--line-color);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 0.8rem;
-    flex-shrink: 0;
-  }
-
-  .opt-btn.correct {
-    border-color: #00e676;
-    background: rgba(0, 230, 118, 0.15);
-  }
-
-  .opt-btn.wrong {
-    border-color: #ff5252;
-    background: rgba(255, 82, 82, 0.16);
-  }
-
-  /* Ajuda: Fórmula e Dica */
-  .help-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .help-box {
-    display: none;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--bot-color);
-    background: #080808;
-    font-size: 0.86rem;
-    line-height: 1.45;
-  }
-
-  .help-box.visible {
-    display: block;
-  }
-
-  .feedback-box {
-    display: none;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1.5px solid var(--bot-color);
-    background: color-mix(in srgb, var(--bot-color) 10%, #000000);
-    font-size: 0.88rem;
-    line-height: 1.45;
-  }
-
-  .feedback-box.visible {
-    display: block;
-  }
-
-  /* Navegação Inferior */
-  .nav-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .nav-btn {
-    padding: 12px;
-    border-radius: 12px;
-    border: 1.5px solid var(--line-color);
-    background: #090909;
-    color: var(--text-color);
-    font-size: 0.88rem;
-    font-weight: 800;
-    cursor: pointer;
-    text-align: center;
-  }
-
-  .nav-btn.primary {
-    border-color: var(--bot-color);
-    background: color-mix(in srgb, var(--bot-color) 16%, #000000);
-  }
-
-  .nav-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  /* Modais (Cores & Desempenho) */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.88);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    z-index: 999;
-    overflow-y: auto;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-panel {
-    width: 100%;
-    max-width: 540px;
-    max-height: 88vh;
-    overflow-y: auto;
-    background: #050505;
-    border: 1.5px solid var(--bot-color);
-    border-radius: 16px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--line-color);
-    padding-bottom: 8px;
-  }
-
-  .modal-head h3 {
-    margin: 0;
-    font-size: 1rem;
-    color: var(--bot-color);
-  }
-
-  .color-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--line-color);
-    border-radius: 10px;
-  }
-
-  .color-row input[type="color"] {
-    width: 44px;
-    height: 32px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .preset-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .preset-btn {
-    padding: 8px;
-    border-radius: 10px;
-    border: 1px solid var(--line-color);
-    background: #0c0c0c;
-    color: var(--text-color);
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  /* Análise de Desempenho */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .kpi-box {
-    border: 1px solid var(--line-color);
-    border-radius: 10px;
-    padding: 8px;
-    text-align: center;
-    background: #090909;
-  }
-
-  .kpi-val {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--bot-color);
-  }
-
-  .kpi-lbl {
-    font-size: 0.7rem;
-    opacity: 0.85;
-  }
-
-  .bar-row {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 8px;
-  }
-
-  .bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78rem;
-  }
-
-  .bar-track {
-    width: 100%;
-    height: 8px;
-    border-radius: 999px;
-    background: #141414;
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    height: 100%;
-    background: var(--bot-color);
-    border-radius: 999px;
-  }
-
-  .review-item {
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--line-color);
-    background: #0a0a0a;
-    font-size: 0.8rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-
-  @media (max-width: 390px) {
-    .bot-stage {
-      flex-direction: column;
-      text-align: center;
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 50%, #e9d5ff 100%);
+      min-height: 100vh;
     }
-    .bot-mood-tag {
-      align-self: center;
+
+    /* Animação da notificação push no topo do celular */
+    @keyframes slideDownBounce {
+      0% {
+        transform: translateY(-120%) scale(0.95);
+        opacity: 0;
+      }
+      70% {
+        transform: translateY(6px) scale(1.01);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
     }
-    .stats-strip {
-      justify-content: center;
+
+    @keyframes slideUpOut {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-120%) scale(0.95);
+        opacity: 0;
+      }
     }
-  }
-</style>
+
+    .notif-enter {
+      animation: slideDownBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .notif-exit {
+      animation: slideUpOut 0.35s ease-in forwards;
+    }
+
+    /* Animação suave para novos itens no histórico */
+    @keyframes fadeInItem {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .item-novo {
+      animation: fadeInItem 0.35s ease-out forwards;
+    }
+
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d8b4fe;
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body>
+<body class="flex items-center justify-center p-2 sm:p-6 text-slate-900 select-none">
 
-<div class="app-shell">
-  <!-- Topo -->
-  <header class="top-bar">
-    <div class="brand-area">
-      <div class="brand-dot"></div>
-      <div class="brand-title">CUBO-MATH</div>
-    </div>
-    <div class="top-actions">
-      <button class="icon-btn" id="btnSound" title="Ativar/Desativar Som">🔊 Som</button>
-      <button class="icon-btn" id="btnColors">🎨 Cores</button>
-      <button class="icon-btn" id="btnStats">📊 Desempenho</button>
-    </div>
-  </header>
+  <!-- Container Estilo Smartphone Centralizado -->
+  <div class="relative w-full max-w-[410px] bg-white rounded-[2.25rem] shadow-2xl shadow-purple-950/20 overflow-hidden border border-purple-100 flex flex-col max-h-[92vh]">
 
-  <!-- Níveis de Dificuldade -->
-  <section class="difficulty-bar" aria-label="Nível de Dificuldade">
-    <button class="diff-btn selected" data-diff="facil">
-      🟢 Fácil
-      <small>Base & Propriedades</small>
-    </button>
-    <button class="diff-btn" data-diff="medio">
-      🟡 Médio
-      <small>Intermediário</small>
-    </button>
-    <button class="diff-btn" data-diff="dificil">
-      🔴 Difícil
-      <small>Nível Concurso</small>
-    </button>
-  </section>
-
-  <!-- Trilha Sequencial -->
-  <section class="track-card">
-    <div class="track-header">
-      <span id="trackTitle">Sequência — Nível Fácil</span>
-      <span id="trackCounter">1 / 12</span>
-    </div>
-    <div class="track-nodes" id="trackNodes"></div>
-  </section>
-
-  <!-- Robô Cúbico Expressivo -->
-  <section class="bot-stage">
-    <div class="canvas-box">
-      <canvas id="botCanvas" width="240" height="240"></canvas>
-    </div>
-    <div class="bot-speech">
-      <span class="bot-mood-tag" id="botMoodTag">ATENTO</span>
-      <div class="bot-msg" id="botMsg">Olá! Escolha a alternativa correta ou consulte a fórmula e a dica passo a passo.</div>
-      <div class="stats-strip">
-        <span>✅ Acertos: <strong id="statOk">0</strong></span>
-        <span>❌ Erros: <strong id="statErr">0</strong></span>
-        <span>🔥 Sequência: <strong id="statStreak">0</strong></span>
+    <!-- Notificação Push Flutuante (Aparece no topo da tela ao simular recebimento ou clicar nos atalhos) -->
+    <div id="pushNotification" class="hidden absolute top-3 left-3 right-3 z-50 bg-slate-900/95 backdrop-blur-md text-white p-3.5 rounded-2xl shadow-xl border border-purple-400/30 cursor-pointer" onclick="fecharNotificacao()">
+      <div class="flex items-start gap-3">
+        <div id="notifIconBg" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#a855f7] to-[#7e22ce] flex items-center justify-center shrink-0 shadow-inner">
+          <i id="notifIcon" data-lucide="arrow-down-left" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300">Roxo Pay • Agora</span>
+            <span class="text-[10px] bg-purple-500/30 text-purple-200 px-1.5 py-0.5 rounded-md">Fictício</span>
+          </div>
+          <p id="notifTitle" class="text-sm font-bold text-white truncate mt-0.5">Transferência recebida!</p>
+          <p id="notifBody" class="text-xs text-slate-300 leading-snug mt-0.5">Você recebeu R$ 500,00 de Prêmio Misterioso.</p>
+        </div>
       </div>
     </div>
-  </section>
 
-  <!-- Cartão da Questão -->
-  <main class="question-card">
-    <div class="q-meta">
-      <span class="q-topic" id="qTopic">Módulo 1 • Adição</span>
-      <span class="q-prop" id="qProp">Propriedade Comutativa</span>
-    </div>
+    <!-- Área Rolável Interna do App -->
+    <div class="overflow-y-auto flex-1 pb-6">
 
-    <div class="q-text" id="qText">Carregando questão...</div>
-    <div class="q-formula-highlight" id="qExpr"></div>
+      <!-- 1) Cabeçalho Roxo -->
+      <header class="bg-gradient-to-br from-[#7e22ce] via-[#6b21a8] to-[#3b0764] text-white px-5 pt-5 pb-7 rounded-b-[1.75rem] shadow-md">
+        <!-- L
 
-    <div class="options-grid" id="optionsGrid"></div>
+          <div class="flex items-center gap-1.5">
+            <!-- Botão Ocultar/Mostrar Saldo -->
+            <button id="btnToggleSaldo" type="button" title="Ocultar ou mostrar saldo" class="p-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition">
+              <i id="iconOlho" data-lucide="eye" class="w-4 h-4 text-white"></i>
+            </button>
+          </div>
+        </div>
 
-    <div class="help-actions">
-      <button class="icon-btn" id="btnFormula">📘 Fórmula & Regra</button>
-      <button class="icon-btn" id="btnHint">💡 Dica Passo a Passo</button>
-    </div>
+        <!-- Saudação e Nome do App -->
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs text-purple-200 font-medium">Olá, BEM VINDO DE VOLTA👋</p>
+            <h1 class="text-lg font-extrabold tracking-tight">NUBANK <span class="text-purple-300 font-semibold text-sm">•</span></h1>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-sm">
+            RP
+          </div>
+        </div>
 
-    <div class="help-box" id="formulaBox"></div>
-    <div class="help-box" id="hintBox"></div>
-    <div class="feedback-box" id="feedbackBox"></div>
-  </main>
+        <!-- Exibição do Saldo Ilustrativo -->
+        <div class="bg-black/15 border border-white/10 rounded-2xl p-4 backdrop-blur-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-purple-200">Saldo ilustrativo disponível</span>
+            <i data-lucide="sparkles" class="w-4 h-4 text-purple-300"></i>
+          </div>
+          <div id="saldoDisplay" class="text-3xl font-extrabold tracking-tight mt-1 transition-all">
+            R$ 150,00
+          </div>
+        </div>
+      </header>
 
-  <!-- Navegação -->
-  <nav class="nav-bar">
-    <button class="nav-btn" id="btnPrev">⬅️ Questão Anterior</button>
-    <button class="nav-btn primary" id="btnNext">Próxima Questão ➡️</button>
-  </nav>
-</div>
+      <!-- 2) Atalhos Rápidos Visuais -->
+      <section class="px-5 mt-5">
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <button type="button" onclick="mostrarPiadaAtalho('pix')" class="group flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-purple-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-[#7e22ce] group-hover:bg-[#7e22ce] group-hover:text-white flex items-center justify-center transition shadow-xs">
+              <i data-lucide="qr-code" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Área Pix</span>
+          </button>
 
-<!-- Modal de Cores -->
-<div class="modal-backdrop" id="colorModal">
-  <div class="modal-panel">
-    <div class="modal-head">
-      <h3>🎨 Personalizar Cores (Fundo Preto)</h3>
-      <button class="icon-btn" id="closeColorModal">✕ Fechar</button>
-    </div>
+          <button type="button" onclick="mostrarPiadaAtalho('pagar')" class="group flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-purple-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-[#7e22ce] group-hover:bg-[#7e22ce] group-hover:text-white flex items-center justify-center transition shadow-xs">
+              <i data-lucide="barcode" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Pagar</span>
+          </button>
 
-    <div class="color-row">
-      <label for="pickBot"><strong>Cor do Bot (Rosto e Brilho)</strong></label>
-      <input type="color" id="pickBot" value="#00f0ff" />
-    </div>
+          <button type="button" onclick="mostrarPiadaAtalho('transferir')" class="group flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-purple-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-[#7e22ce] group-hover:bg-[#7e22ce] group-hover:text-white flex items-center justify-center transition shadow-xs">
+              <i data-lucide="send" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Transferir</span>
+          </button>
 
-    <div class="color-row">
-      <label for="pickLine"><strong>Cor dos Traços e Bordas</strong></label>
-      <input type="color" id="pickLine" value="#1f3b4d" />
-    </div>
+          <button type="button" onclick="mostrarPiadaAtalho('caixinhas')" class="group flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-purple-50 active:scale-95 transition">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-[#7e22ce] group-hover:bg-[#7e22ce] group-hover:text-white flex items-center justify-center transition shadow-xs">
+              <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-700">Caixinhas</span>
+          </button>
+        </div>
 
-    <div class="color-row">
-      <label for="pickText"><strong>Cor das Letras e Números</strong></label>
-      <input type="color" id="pickText" value="#e6fbff" />
-    </div>
+        <!-- Banner de mensagem divertida dos atalhos -->
+        <div id="atalhoToast" class="hidden mt-3 bg-purple-50 border border-purple-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs text-purple-950">
+          <div class="flex items-center gap-2">
+            <span class="text-base" id="atalhoEmoji">😂</span>
+            <span id="atalhoTexto" class="font-medium leading-snug">Mensagem divertida aqui!</span>
+          </div>
+          <button type="button" onclick="document.getElementById('atalhoToast').classList.add('hidden')" class="text-purple-400 hover:text-purple-700 p-1">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </section>
 
-    <div>
-      <strong style="font-size:0.82rem; display:block; margin-bottom:6px;">Temas Rápidos:</strong>
-      <div class="preset-grid">
-        <button class="preset-btn" data-preset="#00f0ff|#1f3b4d|#e6fbff">💠 Ciano Neon</button>
-        <button class="preset-btn" data-preset="#00ff88|#16422c|#e8fff3">🟢 Matrix Verde</button>
-        <button class="preset-btn" data-preset="#ffb300|#4a3408|#fff8e1">🟡 Âmbar Ouro</button>
-        <button class="preset-btn" data-preset="#ff4dff|#451945|#ffe6ff">🟣 Cyber Rosa</button>
-      </div>
+      <!-- 3) Painel de Controle da Brincadeira -->
+      <section class="px-5 mt-5">
+        <div class="bg-slate-50 border border-purple-100 rounded-2xl p-4 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3b0764] flex items-center gap-1.5">
+              <i data-lucide="wand-2" class="w-4 h-4 text-[#7e22ce]"></i>
+              Painel da Brincadeira
+            </h2>
+            <span class="text-[10px] font-semibold text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">Com som 🔔</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="remetenteInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Quem mandou na brincadeira?
+              </label>
+              <input
+                id="remetenteInput"
+                type="text"
+                value="Prêmio Misterioso"
+                placeholder="Ex: Silvio Santos, Pix Premiado..."
+                class="w-full px-3.5 py-2.5 bg-white border border-purple-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#a855f7] focus:border-transparent transition"
+              />
+            </div>
+
+            <div>
+              <label for="valorInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Valor fictício (R$)
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-purple-600">R$</span>
+                <input
+                  id="valorInput"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  value="500.00"
+                  placeholder="500,00"
+                  class="w-full pl-10 pr-3.5 py-2.5 bg-white border border-purple-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#a855f7] focus:border-transparent transition"
+                />
+              </div>
+              <!-- Atalhos rápidos de valores -->
+              <div class="flex gap-1.5 mt-2">
+                <button type="button" onclick="definirValorRapido(100)" class="flex-1 py-1 text-[11px] font-semibold bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg transition">+100</button>
+                <button type="button" onclick="definirValorRapido(500)" class="flex-1 py-1 text-[11px] font-semibold bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg transition">+500</button>
+                <button type="button" onclick="definirValorRapido(1500)" class="flex-1 py-1 text-[11px] font-semibold bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg transition">+1.500</button>
+                <button type="button" onclick="definirValorRapido(10000)" class="flex-1 py-1 text-[11px] font-semibold bg-white hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg transition">+10 mil</button>
+              </div>
+            </div>
+
+            <!-- Botões Principais -->
+            <div class="pt-1 flex flex-col sm:flex-row gap-2">
+              <button
+                id="btnSimular"
+                type="button"
+                class="flex-1 bg-gradient-to-r from-[#7e22ce] to-[#a855f7] hover:from-[#6b21a8] hover:to-[#9333ea] text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md shadow-purple-600/25 active:scale-[0.98] transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                Simular Recebimento
+              </button>
+
+              <button
+                id="btnResetar"
+                type="button"
+                title="Voltar saldo para R$ 150,00"
+                class="sm:w-auto bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 font-semibold text-xs py-3 px-3.5 rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Resetar Saldo
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4) Extrato / Histórico de Movimentações Fictícias -->
+      <section class="px-5 mt-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-4 h-4 text-[#7e22ce]"></i>
+            Histórico Fictício
+          </h2>
+          <span id="contadorHistorico" class="text-[11px] font-semibold text-slate-400">1 registro</span>
+        </div>
+
+        <div id="listaHistorico" class="space-y-2.5">
+          <!-- Item inicial padrão -->
+          <div class="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-2xl shadow-2xs">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-purple-100 text-[#7e22ce] flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">Saldo Inicial de Boas-Vindas</p>
+                <p class="text-[11px] text-slate-400">Simulação • Hoje</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <span class="text-xs font-extrabold text-emerald-600">+ R$ 150,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aviso legal/educativo discreto no rodapé -->
+        <p class="text-center text-[10px] text-slate-400 mt-6 leading-relaxed">
+          Aplicativo fictício desenvolvido apenas para entretenimento e demonstração visual. Nenhuma transação financeira real é realizada.
+        </p>
+      </section>
+
     </div>
   </div>
-</div>
 
-<!-- Modal de Desempenho -->
-<div class="modal-backdrop" id="statsModal">
-  <div class="modal-panel">
-    <div class="modal-head">
-      <h3>📊 Análise de Desempenho</h3>
-      <button class="icon-btn" id="closeStatsModal">✕ Fechar</button>
-    </div>
+  <script>
+    // Inicializa os ícones Lucide
+    lucide.createIcons();
 
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiAcc">0%</div>
-        <div class="kpi-lbl">Aproveitamento</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiTotal">0</div>
-        <div class="kpi-lbl">Respondidas</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiBest">0</div>
-        <div class="kpi-lbl">Melhor Combo</div>
-      </div>
-    </div>
+    // Estado da aplicação
+    const SALDO_INICIAL = 150.00;
+    let saldoAtual = SALDO_INICIAL;
+    let saldoOculto = false;
+    let notifTimeout = null;
+    let totalMovimentacoes = 1;
 
-    <div>
-      <strong style="font-size:0.84rem; display:block; margin-bottom:6px;">Desempenho por Tópico:</strong>
-      <div id="topicBars"></div>
-    </div>
+    // Elementos do DOM
+    const saldoDisplay = document.getElementById('saldoDisplay');
+    const btnToggleSaldo = document.getElementById('btnToggleSaldo');
+    const iconOlho = document.getElementById('iconOlho');
+    const remetenteInput = document.getElementById('remetenteInput');
+    const valorInput = document.getElementById('valorInput');
+    const btnSimular = document.getElementById('btnSimular');
+    const btnResetar = document.getElementById('btnResetar');
+    const listaHistorico = document.getElementById('listaHistorico');
+    const contadorHistorico = document.getElementById('contadorHistorico');
+    const pushNotification = document.getElementById('pushNotification');
+    const notifTitle = document.getElementById('notifTitle');
+    const notifBody = document.getElementById('notifBody');
+    const atalhoToast = document.getElementById('atalhoToast');
+    const atalhoEmoji = document.getElementById('atalhoEmoji');
+    const atalhoTexto = document.getElementById('atalhoTexto');
 
-    <div>
-      <strong style="font-size:0.84rem; display:block; margin-bottom:6px;">Diagnóstico & Revisão de Erros:</strong>
-      <div id="reviewList"></div>
-    </div>
-
-    <button class="nav-btn" id="btnResetStats" style="border-color:#ff5252;">🗑️ Zerar Histórico deste Nível</button>
-  </div>
-</div>
-
-<script>
-(function() {
-  "use strict";
-
-  /* =========================================================
-     BANCO DE QUESTÕES (FÁCIL, MÉDIO E DIFÍCIL - CONCURSO)
-     ========================================================= */
-  const QUESTIONS = {
-    facil: [
-      {
-        topic: "1. Adição",
-        prop: "Propriedade Comutativa",
-        text: "Na adição, a ordem das parcelas não altera a soma. Qual igualdade representa corretamente essa propriedade?",
-        expr: "a + b = b + a",
-        options: ["14 + 29 = 29 + 14", "14 + 0 = 14", "(14 + 2) + 5 = 14 + 7", "14 + 29 = 40"],
-        ans: 0,
-        formula: "Propriedade Comutativa da Adição: ∀ a, b ∈ ℝ, a + b = b + a.",
-        hint: "Procure a alternativa que apenas troca a posição dos dois números somados sem mudar o resultado (43).",
-        explain: "14 + 29 = 43 e 29 + 14 = 43. Trocar a ordem das parcelas mantém a soma idêntica."
-      },
-      {
-        topic: "2. Subtração",
-        prop: "Relação Fundamental",
-        text: "Em uma subtração, o minuendo é 85 e a diferença é 37. Qual é o valor do subtraendo?",
-        expr: "M - S = D  ⇒  S = M - D",
-        options: ["48", "52", "122", "38"],
-        ans: 0,
-        formula: "Minuendo (M) - Subtraendo (S) = Diferença (D)  ⇔  M = S + D.",
-        hint: "Se 85 menos um número dá 37, basta calcular 85 - 37.",
-        explain: "S = 85 - 37 = 48. Conferindo: 85 - 48 = 37."
-      },
-      {
-        topic: "3. Multiplicação",
-        prop: "Propriedade Distributiva",
-        text: "Aplicando a propriedade distributiva da multiplicação em relação à adição, quanto vale 6 × (10 + 4)?",
-        expr: "a × (b + c) = (a × b) + (a × c)",
-        options: ["84", "64", "24", "140"],
-        ans: 0,
-        formula: "Distributiva: a · (b + c) = a · b + a · c.",
-        hint: "Multiplique o 6 por 10 e depois o 6 por 4, somando os dois resultados.",
-        explain: "6 × 10 + 6 × 4 = 60 + 24 = 84."
-      },
-      {
-        topic: "4. Divisão",
-        prop: "Algoritmo de Euclides",
-        text: "Em uma divisão inteira, o divisor é 7, o quociente é 9 e o resto é o maior possível. Qual é o dividendo?",
-        expr: "D = d × q + r   (0 ≤ r < d)",
-        options: ["69", "63", "70", "68"],
-        ans: 0,
-        formula: "Dividendo = Divisor × Quociente + Resto. O resto máximo é sempre (Divisor - 1).",
-        hint: "Se o divisor é 7, o maior resto inteiro possível é 7 - 1 = 6.",
-        explain: "Resto máximo = 6. Logo, D = 7 × 9 + 6 = 63 + 6 = 69."
-      },
-      {
-        topic: "5. Expressões Numéricas",
-        prop: "Hierarquia (PEMDAS)",
-        text: "Resolva respeitando a ordem correta das operações:",
-        expr: "30 - 4 × (2 + 3) + 12 ÷ 4",
-        options: ["13", "133", "7", "17"],
-        ans: 0,
-        formula: "1º Parênteses ( ) → 2º Potências/Raízes → 3º Multiplicação/Divisão → 4º Adição/Subtração.",
-        hint: "Resolva primeiro (2 + 3) = 5. Depois faça 4 × 5 e 12 ÷ 4 antes de somar ou subtrair.",
-        explain: "30 - 4 × 5 + 3 = 30 - 20 + 3 = 13."
-      },
-      {
-        topic: "6. Potenciação",
-        prop: "Produto de Mesma Base",
-        text: "Simplifique a expressão usando as propriedades das potências:",
-        expr: "(2³ × 2⁴) ÷ 2⁵",
-        options: ["4", "2", "8", "32"],
-        ans: 0,
-        formula: "aᵐ · aⁿ = aᵐ⁺ⁿ   e   aᵐ ÷ aⁿ = aᵐ⁻ⁿ   (a ≠ 0).",
-        hint: "Na multiplicação de mesma base, some os expoentes (3 + 4). Na divisão, subtraia 5.",
-        explain: "2^(3 + 4 - 5) = 2² = 4."
-      },
-      {
-        topic: "7. Radiciação",
-        prop: "Raiz do Produto",
-        text: "Calcule o valor exato da expressão com radicais:",
-        expr: "√36 + √49 - ∛27",
-        options: ["10", "16", "4", "13"],
-        ans: 0,
-        formula: "ⁿ√a = b  ⇔  bⁿ = a.",
-        hint: "6² = 36, 7² = 49 e 3³ = 27.",
-        explain: "√36 = 6, √49 = 7 e ∛27 = 3. Portanto: 6 + 7 - 3 = 10."
-      },
-      {
-        topic: "8. MMC e MDC",
-        prop: "Mínimo Múltiplo Comum",
-        text: "Dois ônibus partem juntos de um terminal. Um sai a cada 12 min e o outro a cada 18 min. Após quantos minutos sairão juntos novamente?",
-        expr: "MMC(12, 18)",
-        options: ["36 min", "6 min", "72 min", "30 min"],
-        ans: 0,
-        formula: "MMC(a, b) = produto dos fatores primos comuns e não comuns com maiores expoentes.",
-        hint: "12 = 2² × 3 e 18 = 2 × 3². Pegue os maiores expoentes: 2² × 3².",
-        explain: "MMC(12, 18) = 4 × 9 = 36 minutos."
-      },
-      {
-        topic: "9. Frações",
-        prop: "Soma de Denominadores Diferentes",
-        text: "Calcule e simplifique a soma das frações:",
-        expr: "2/3 + 1/6",
-        options: ["5/6", "3/9", "3/6", "1/2"],
-        ans: 0,
-        formula: "a/b + c/d = (a·d + b·c) / (b·d)   ou via MMC dos denominadores.",
-        hint: "Transforme 2/3 em uma fração equivalente com denominador 6 multiplicando em cima e embaixo por 2.",
-        explain: "2/3 = 4/6. Somando: 4/6 + 1/6 = 5/6."
-      },
-      {
-        topic: "10. Porcentagem",
-        prop: "Desconto Percentual",
-        text: "Um produto de R$ 150,00 recebeu um desconto de 20% para pagamento à vista. Qual o valor final?",
-        expr: "Valor Final = V × (1 - i)",
-        options: ["R$ 120,00", "R$ 130,00", "R$ 30,00", "R$ 125,00"],
-        ans: 0,
-        formula: "p% de V = (p / 100) × V.",
-        hint: "10% de 150 é 15. Logo, 20% de 150 é o dobro: 30.",
-        explain: "Desconto = 0,20 × 150 = 30. Valor final = 150 - 30 = R$ 120,00."
-      },
-      {
-        topic: "11. Regra de Três",
-        prop: "Grandezas Diretamente Proporcionais",
-        text: "Se 4 cadernos custam R$ 32,00, quanto custarão 7 cadernos iguais?",
-        expr: "4 / 32 = 7 / x",
-        options: ["R$ 56,00", "R$ 48,00", "R$ 64,00", "R$ 52,00"],
-        ans: 0,
-        formula: "a / b = c / x  ⇒  a · x = b · c.",
-        hint: "Descubra primeiro o preço de 1 caderno (32 ÷ 4) e multiplique por 7.",
-        explain: "Cada caderno custa R$ 8,00. Para 7 cadernos: 7 × 8 = R$ 56,00."
-      },
-      {
-        topic: "12. Equação do 1º Grau",
-        prop: "Princípio da Equivalência",
-        text: "Determine o valor de x na equação:",
-        expr: "3x - 7 = 2x + 8",
-        options: ["15", "1", "5", "3"],
-        ans: 0,
-        formula: "Isolar a incógnita aplicando operações inversas em ambos os membros.",
-        hint: "Subtraia 2x dos dois lados e some 7 aos dois lados.",
-        explain: "3x - 2x = 8 + 7  ⇒  x = 15."
-      }
-    ],
-
-    medio: [
-      {
-        topic: "1. Inteiros & Sinais",
-        prop: "Potência de Base Negativa",
-        text: "Qual é o resultado da expressão numérica com números inteiros?",
-        expr: "(-3)² - 3² + (-2)³",
-        options: ["-8", "10", "8", "-26"],
-        ans: 0,
-        formula: "(-a)² = +a², mas -a² = -(a²). Expoente ímpar mantém o sinal da base.",
-        hint: "Note a diferença: (-3)² = +9, enquanto -3² = -9.",
-        explain: "(-3)² = 9; -3² = -9; (-2)³ = -8. Soma: 9 - 9 - 8 = -8."
-      },
-      {
-        topic: "2. Expoentes Negativos",
-        prop: "Inversão da Base",
-        text: "Calcule o valor da expressão:",
-        expr: "(1/2)⁻³ + 4⁰ - 9^(1/2)",
-        options: ["6", "2", "5", "9"],
-        ans: 0,
-        formula: "(a/b)⁻ⁿ = (b/a)ⁿ;   a⁰ = 1 (a ≠ 0);   a^(1/2) = √a.",
-        hint: "Inverta 1/2 para 2³ = 8. Lembre que 9^(1/2) é √9 = 3.",
-        explain: "2³ + 1 - 3 = 8 + 1 - 3 = 6."
-      },
-      {
-        topic: "3. Radicais",
-        prop: "Simplificação e Soma",
-        text: "Reduza aos termos semelhantes:",
-        expr: "√50 + √18 - √8",
-        options: ["6√2", "8√2", "√60", "4√2"],
-        ans: 0,
-        formula: "√(a² · b) = a√b   (para a, b ≥ 0).",
-        hint: "Fatore cada número dentro da raiz: 50 = 25×2, 18 = 9×2 e 8 = 4×2.",
-        explain: "5√2 + 3√2 - 2√2 = (5 + 3 - 2)√2 = 6√2."
-      },
-      {
-        topic: "4. Dízima Periódica",
-        prop: "Fração Geratriz",
-        text: "Qual é a fração geratriz irredutível da dízima periódica 0,454545...?",
-        expr: "x = 0,4545...  ⇒  100x - x = 45",
-        options: ["5/11", "9/20", "45/100", "3/7"],
-        ans: 0,
-        formula: "Período de 2 algarismos → denominador 99, depois simplifique.",
-        hint: "Escreva 45/99 e divida numerador e denominador por 9.",
-        explain: "45/99 dividindo por 9 em cima e embaixo resulta em 5/11."
-      },
-      {
-        topic: "5. Porcentagens Sucessivas",
-        prop: "Fator de Multiplicação",
-        text: "Um item sofre aumento de 20% e, em seguida, desconto de 20%. Em relação ao preço inicial, houve:",
-        expr: "F = 1,20 × 0,80",
-        options: ["Desconto de 4%", "Nenhum reajuste (0%)", "Aumento de 4%", "Desconto de 2%"],
-        ans: 0,
-        formula: "Fator acumulado = (1 + i₁) × (1 - i₂).",
-        hint: "Teste com valor inicial 100: +20% vai para 120; -20% de 120 tira 24.",
-        explain: "1,20 × 0,80 = 0,96 = 96% do valor original → redução líquida de 4%."
-      },
-      {
-        topic: "6. Regra de Três Inversa",
-        prop: "Grandezas Inversamente Proporcionais",
-        text: "6 máquinas idênticas produzem um lote em 10 dias. Em quantos dias 15 dessas máquinas farão o mesmo lote?",
-        expr: "6 × 10 = 15 × x",
-        options: ["4 dias", "25 dias", "5 dias", "6 dias"],
-        ans: 0,
-        formula: "Grandezas inversas: a · b = c · x (produto constante).",
-        hint: "Mais máquinas levam menos tempo! Multiplique 6 × 10 e divida por 15.",
-        explain: "60 ÷ 15 = 4 dias."
-      },
-      {
-        topic: "7. Média Ponderada",
-        prop: "Pesos Proporcionais",
-        text: "Um aluno tirou 6,0 na prova (peso 2) e 9,0 no projeto (peso 3). Qual foi sua média ponderada?",
-        expr: "Mp = (x₁·p₁ + x₂·p₂) / (p₁ + p₂)",
-        options: ["7,8", "7,5", "8,0", "7,2"],
-        ans: 0,
-        formula: "Média Ponderada = Σ(nota × peso) ÷ Σ(pesos).",
-        hint: "Calcule (6×2 + 9×3) e divida pela soma dos pesos (2 + 3 = 5).",
-        explain: "(12 + 27) / 5 = 39 / 5 = 7,8."
-      },
-      {
-        topic: "8. Produtos Notáveis",
-        prop: "Diferença de Quadrados",
-        text: "Calcule mentalmente usando produtos notáveis:",
-        expr: "103² - 97²",
-        options: ["1.200", "600", "36", "2.000"],
-        ans: 0,
-        formula: "a² - b² = (a + b)(a - b)",
-        hint: "Some 103 + 97 e multiplique pela diferença 103 - 97.",
-        explain: "(103 + 97)(103 - 97) = 200 × 6 = 1.200."
-      },
-      {
-        topic: "9. Sistema Linear 2×2",
-        prop: "Método da Adição",
-        text: "Sabendo que x + y = 14 e x - y = 4, qual o valor do produto x · y?",
-        expr: "{ x + y = 14 ; x - y = 4 }",
-        options: ["45", "40", "48", "36"],
-        ans: 0,
-        formula: "Somando as equações: 2x = (x+y) + (x-y).",
-        hint: "Some as duas equações para achar 2x = 18.",
-        explain: "2x = 18 ⇒ x = 9. Como 9 + y = 14 ⇒ y = 5. Produto: 9 × 5 = 45."
-      },
-      {
-        topic: "10. Juros Simples",
-        prop: "Montante e Taxa",
-        text: "Um capital de R$ 2.000,00 aplicado a juros simples de 3% ao mês durante 5 meses gera qual montante?",
-        expr: "M = C · (1 + i · t)",
-        options: ["R$ 2.300,00", "R$ 300,00", "R$ 2.150,00", "R$ 2.600,00"],
-        ans: 0,
-        formula: "J = C · i · t   e   M = C + J.",
-        hint: "Calcule 3% de 2.000 (= 60 por mês) e multiplique por 5 meses.",
-        explain: "J = 2000 × 0,03 × 5 = 300. Montante = 2000 + 300 = R$ 2.300,00."
-      }
-    ],
-
-    dificil: [
-      {
-        topic: "1. Concurso • Álgebra",
-        prop: "Quadrado da Soma & Identidade",
-        text: "(Estilo FGV) Se x + 1/x = 5, então o valor de x² + 1/x² é igual a:",
-        expr: "(x + 1/x)² = x² + 2·x·(1/x) + 1/x²",
-        options: ["23", "25", "27", "21"],
-        ans: 0,
-        formula: "(a + b)² = a² + 2ab + b²  ⇒  x² + 1/x² = (x + 1/x)² - 2.",
-        hint: "Eleve os dois lados de (x + 1/x = 5) ao quadrado. O termo do meio 2·x·(1/x) vale 2.",
-        explain: "5² = x² + 2 + 1/x²  ⇒  25 - 2 = 23."
-      },
-      {
-        topic: "2. Concurso • Racionalização",
-        prop: "Fator Conjugado",
-        text: "(Estilo VUNESP) Racionalizando e simplificando a fração 6 / (√5 - √2), obtém-se:",
-        expr: "6 / (√5 - √2) × (√5 + √2) / (√5 + √2)",
-        options: ["2(√5 + √2)", "6(√5 + √2)", "3(√5 - √2)", "√5 + √2"],
-        ans: 0,
-        formula: "a / (√b - √c) = a(√b + √c) / (b - c).",
-        hint: "Multiplique numerador e denominador pelo conjugado (√5 + √2). O denominador vira 5 - 2 = 3.",
-        explain: "6(√5 + √2) / (5 - 2) = 6(√5 + √2) / 3 = 2(√5 + √2)."
-      },
-      {
-        topic: "3. Concurso • Potências",
-        prop: "Comparação de Expoentes",
-        text: "(Estilo CESPE/CEBRASPE) Colocando em ordem crescente os números A = 2³⁰, B = 3²⁰ e C = 5¹⁰, tem-se:",
-        expr: "2³⁰ = (2³)¹⁰  |  3²⁰ = (3²)¹⁰  |  5¹⁰",
-        options: ["C < A < B", "A < B < C", "C < B < A", "B < A < C"],
-        ans: 0,
-        formula: "a^(m·n) = (aᵐ)ⁿ — iguale os expoentes pelo MDC(30, 20, 10) = 10.",
-        hint: "Reescreva todos com expoente 10: A = 8¹⁰, B = 9¹⁰ e C = 5¹⁰.",
-        explain: "Como 5¹⁰ < 8¹⁰ < 9¹⁰, temos C < A < B."
-      },
-      {
-        topic: "4. Concurso • Torneiras",
-        prop: "Vazão e Trabalho Conjunto",
-        text: "(Estilo FCC) Uma torneira enche um tanque em 6 horas e outra, sozinha, em 3 horas. Abertas juntas, enchem o tanque em:",
-        expr: "1/T = 1/t₁ + 1/t₂",
-        options: ["2 horas", "4,5 horas", "1,5 hora", "3 horas"],
-        ans: 0,
-        formula: "T_conjunto = (t₁ · t₂) / (t₁ + t₂).",
-        hint: "Em 1 hora, a primeira enche 1/6 do tanque e a segunda enche 1/3 (= 2/6).",
-        explain: "1/T = 1/6 + 2/6 = 3/6 = 1/2  ⇒  T = 2 horas."
-      },
-      {
-        topic: "5. Concurso • Regra de Três Composta",
-        prop: "Processo × Produto",
-        text: "(Estilo FGV) 8 operários constroem 20 metros de muro em 5 dias. Quantos dias 10 operários levarão para construir 50 metros do mesmo muro?",
-        expr: "(Operários × Dias) / Produção = Constante",
-        options: ["10 dias", "8 dias", "12 dias", "6 dias"],
-        ans: 0,
-        formula: "(O₁ · D₁) / P₁ = (O₂ · D₂) / P₂.",
-        hint: "Isole a produção (20m e 50m): (8 × 5) / 20 = (10 × x) / 50.",
-        explain: "40 / 20 = 10x / 50  ⇒  2 = x / 5  ⇒  x = 10 dias."
-      },
-      {
-        topic: "6. Concurso • Divisão Proporcional",
-        prop: "Inversamente Proporcional",
-        text: "(Estilo VUNESP) Divida R$ 390,00 em partes inversamente proporcionais a 2, 3 e 4. Qual é a maior parte?",
-        expr: "k/2 + k/3 + k/4 = 390",
-        options: ["R$ 180,00", "R$ 120,00", "R$ 90,00", "R$ 200,00"],
-        ans: 0,
-        formula: "Partes inversas a (a, b, c) são proporcionais a (1/a, 1/b, 1/c).",
-        hint: "Tire o MMC(2, 3, 4) = 12: (6k + 4k + 3k)/12 = 390 ⇒ 13k/12 = 390.",
-        explain: "k = (390 × 12) / 13 = 360. Maior parte = k/2 = 360/2 = R$ 180,00."
-      },
-      {
-        topic: "7. Concurso • Lucro sobre Venda",
-        prop: "Margem sobre Preço Final",
-        text: "(Estilo FCC) Um comerciante comprou um item por R$ 160,00 e deseja vendê-lo com lucro de 20% SOBRE O PREÇO DE VENDA. Por quanto deve vender?",
-        expr: "V = C + 0,20·V  ⇒  0,80·V = C",
-        options: ["R$ 200,00", "R$ 192,00", "R$ 196,00", "R$ 210,00"],
-        ans: 0,
-        formula: "Custo = Preço de Venda × (1 - Margem sobre Venda).",
-        hint: "Cuidado! 20% sobre a venda significa que o custo (160) representa 80% do preço final.",
-        explain: "0,80 · V = 160  ⇒  V = 160 / 0,8 = R$ 200,00. (Conferindo: 20% de 200 = 40; 200 - 40 = 160)."
-      },
-      {
-        topic: "8. Concurso • Resto na Divisão",
-        prop: "Divisibilidade",
-        text: "(Estilo CESPE) Um número natural N dividido por 12 deixa resto 7. Qual será o resto da divisão de (N + 11) por 12?",
-        expr: "N = 12q + 7",
-        options: ["6", "7", "5", "0"],
-        ans: 0,
-        formula: "N + k = d·q + (r + k)  ⇒  divida (r + k) por d.",
-        hint: "Some o resto antigo (7) com 11 (= 18) e veja quanto sobra ao dividir 18 por 12.",
-        explain: "N + 11 = 12q + 7 + 11 = 12q + 18 = 12(q + 1) + 6. Resto = 6."
-      }
-    ]
-  };
-
-  /* =========================================================
-     ESTADO DO JOGO & ARMAZENAMENTO OFFLINE
-     ========================================================= */
-  const STORAGE_KEY = "cubo_math_v3_state";
-
-  let state = {
-    diff: "facil",
-    index: { facil: 0, medio: 0, dificil: 0 },
-    answers: { facil: {}, medio: {}, dificil: {} }, // { qIdx: { chosen, correct } }
-    streak: 0,
-    bestStreak: 0,
-    sound: true,
-    colors: {
-      bot: "#00f0ff",
-      line: "#1f3b4d",
-      text: "#e6fbff"
-    }
-  };
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.colors) {
-          state = Object.assign(state, parsed);
-        }
-      }
-    } catch (e) {}
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
-  /* =========================================================
-     ÁUDIO PROCEDURAL LEVE
-     ========================================================= */
-  let audioCtx = null;
-  function playTone(freq, type, duration, delay) {
-    if (!state.sound) return;
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (!audioCtx) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
-
-      const now = audioCtx.currentTime + (delay || 0);
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    } catch (e) {}
-  }
-
-  function sfxOk() {
-    playTone(523.25, "triangle", 0.14, 0);
-    playTone(659.25, "triangle", 0.18, 0.09);
-    playTone(783.99, "triangle", 0.24, 0.18);
-  }
-
-  function sfxErr() {
-    playTone(240, "sawtooth", 0.18, 0);
-    playTone(185, "sawtooth", 0.25, 0.12);
-  }
-
-  function sfxClick() {
-    playTone(440, "sine", 0.06, 0);
-  }
-
-  /* =========================================================
-     CORES & TEMA
-     ========================================================= */
-  function applyColors() {
-    const root = document.documentElement;
-    root.style.setProperty("--bot-color", state.colors.bot);
-    root.style.setProperty("--line-color", state.colors.line);
-    root.style.setProperty("--text-color", state.colors.text);
-
-    document.getElementById("pickBot").value = state.colors.bot;
-    document.getElementById("pickLine").value = state.colors.line;
-    document.getElementById("pickText").value = state.colors.text;
-  }
-
-  /* =========================================================
-     ROBÔ CÚBICO COM BORDAS ARREDONDADAS (CANVAS 2D SEGURO)
-     ========================================================= */
-  const canvas = document.getElementById("botCanvas");
-  const ctx = canvas.getContext("2d");
-  let botMood = "idle"; // idle | happy | streak | thinking | error | master
-  let animTick = 0;
-
-  function roundRectPath(c, x, y, w, h, r) {
-    const radius = Math.min(r, w / 2, h / 2);
-    c.beginPath();
-    c.moveTo(x + radius, y);
-    c.arcTo(x + w, y, x + w, y + h, radius);
-    c.arcTo(x + w, y + h, x, y + h, radius);
-    c.arcTo(x, y + h, x, y, radius);
-    c.arcTo(x, y, x + w, y, radius);
-    c.closePath();
-  }
-
-  function renderBot() {
-    animTick += 0.05;
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const botColor = state.colors.bot || "#00f0ff";
-    const lineColor = state.colors.line || "#1f3b4d";
-
-    const floatY = Math.sin(animTick * 1.4) * 4;
-    const cx = w / 2;
-    const cy = h / 2 + 8 + floatY;
-
-    // Antena
-    ctx.strokeStyle = botColor;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 68);
-    ctx.lineTo(cx, cy - 90);
-    ctx.stroke();
-
-    ctx.fillStyle = botColor;
-    ctx.shadowColor = botColor;
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(cx, cy - 94, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Orelhas laterais
-    ctx.fillStyle = lineColor;
-    roundRectPath(ctx, cx - 84, cy - 22, 12, 44, 6);
-    ctx.fill();
-    roundRectPath(ctx, cx + 72, cy - 22, 12, 44, 6);
-    ctx.fill();
-
-    // Corpo / Cabeça Cúbica com Bordas Arredondadas
-    ctx.fillStyle = "#070707";
-    ctx.strokeStyle = botColor;
-    ctx.lineWidth = 6;
-    ctx.shadowColor = botColor;
-    ctx.shadowBlur = 14;
-    roundRectPath(ctx, cx - 72, cy - 68, 144, 136, 30);
-    ctx.fill();
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    // Visor interno
-    ctx.fillStyle = "#000000";
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 3;
-    roundRectPath(ctx, cx - 56, cy - 48, 112, 96, 20);
-    ctx.fill();
-    ctx.stroke();
-
-    // Bochechas
-    ctx.fillStyle = botColor;
-    ctx.globalAlpha = 0.25;
-    ctx.beginPath();
-    ctx.ellipse(cx - 34, cy + 16, 10, 6, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 34, cy + 16, 10, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // Olhos e Boca conforme expressão
-    ctx.strokeStyle = botColor;
-    ctx.fillStyle = botColor;
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-
-    const blink = Math.sin(animTick * 0.7) > 0.97;
-
-    if (botMood === "happy" || botMood === "streak" || botMood === "master") {
-      // Olhos em arco feliz ^ ^
-      ctx.beginPath();
-      ctx.arc(cx - 26, cy - 10, 12, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx + 26, cy - 10, 12, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.stroke();
-
-      // Sorriso aberto
-      ctx.beginPath();
-      ctx.arc(cx, cy + 10, 20, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-    } else if (botMood === "error") {
-      // Olhos X_X
-      ctx.beginPath();
-      ctx.moveTo(cx - 34, cy - 22); ctx.lineTo(cx - 18, cy - 6);
-      ctx.moveTo(cx - 18, cy - 22); ctx.lineTo(cx - 34, cy - 6);
-      ctx.moveTo(cx + 18, cy - 22); ctx.lineTo(cx + 34, cy - 6);
-      ctx.moveTo(cx + 34, cy - 22); ctx.lineTo(cx + 18, cy - 6);
-      ctx.stroke();
-
-      // Boca ondulada
-      ctx.beginPath();
-      ctx.arc(cx, cy + 26, 15, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-    } else if (botMood === "thinking") {
-      // Olho esquerdo normal, direito semicerrado
-      ctx.beginPath();
-      ctx.arc(cx - 26, cy - 14, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(cx + 16, cy - 14);
-      ctx.lineTo(cx + 36, cy - 14);
-      ctx.stroke();
-
-      // Boca pensativa
-      ctx.beginPath();
-      ctx.moveTo(cx - 12, cy + 18);
-      ctx.lineTo(cx + 14, cy + 14);
-      ctx.stroke();
-    } else {
-      // Idle atento
-      if (blink) {
-        ctx.beginPath();
-        ctx.moveTo(cx - 36, cy - 14); ctx.lineTo(cx - 16, cy - 14);
-        ctx.moveTo(cx + 16, cy - 14); ctx.lineTo(cx + 36, cy - 14);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(cx - 26, cy - 14, 9, 0, Math.PI * 2);
-        ctx.arc(cx + 26, cy - 14, 9, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#000000";
-        ctx.beginPath();
-        ctx.arc(cx - 23, cy - 17, 3, 0, Math.PI * 2);
-        ctx.arc(cx + 29, cy - 17, 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.strokeStyle = botColor;
-      ctx.beginPath();
-      ctx.arc(cx, cy + 8, 15, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-    }
-
-    requestAnimationFrame(renderBot);
-  }
-
-  function setBotExpression(mood, tagText, message) {
-    botMood = mood;
-    document.getElementById("botMoodTag").textContent = tagText;
-    document.getElementById("botMsg").textContent = message;
-  }
-
-  /* =========================================================
-     RENDERIZAÇÃO DA INTERFACE & QUESTÕES
-     ========================================================= */
-  function getCurrentList() {
-    return QUESTIONS[state.diff] || QUESTIONS.facil;
-  }
-
-  function getCurrentIndex() {
-    const list = getCurrentList();
-    let idx = state.index[state.diff] || 0;
-    if (idx < 0) idx = 0;
-    if (idx >= list.length) idx = list.length - 1;
-    state.index[state.diff] = idx;
-    return idx;
-  }
-
-  function updateCounters() {
-    const ansMap = state.answers[state.diff] || {};
-    let ok = 0, err = 0;
-    Object.values(ansMap).forEach(entry => {
-      if (entry.correct) ok++;
-      else err++;
-    });
-    document.getElementById("statOk").textContent = ok;
-    document.getElementById("statErr").textContent = err;
-    document.getElementById("statStreak").textContent = state.streak;
-  }
-
-  function renderTrack() {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    const ansMap = state.answers[state.diff] || {};
-
-    const diffLabel = state.diff === "facil" ? "Fácil" : (state.diff === "medio" ? "Médio" : "Difícil (Concurso)");
-    document.getElementById("trackTitle").textContent = `Sequência — Nível ${diffLabel}`;
-    document.getElementById("trackCounter").textContent = `${idx + 1} / ${list.length}`;
-
-    const container = document.getElementById("trackNodes");
-    container.innerHTML = "";
-
-    list.forEach((_, i) => {
-      const btn = document.createElement("button");
-      btn.className = "node-btn";
-      btn.textContent = i + 1;
-      if (i === idx) btn.classList.add("current");
-      if (ansMap[i]) {
-        btn.classList.add(ansMap[i].correct ? "done-ok" : "done-err");
-      }
-      btn.addEventListener("click", () => {
-        sfxClick();
-        state.index[state.diff] = i;
-        saveState();
-        renderQuestion();
+    // Formata valores para Real Brasileiro (R$)
+    function formatarBRL(valor) {
+      return valor.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
       });
-      container.appendChild(btn);
-    });
-  }
-
-  function renderQuestion() {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    const q = list[idx];
-    const ansMap = state.answers[state.diff] || {};
-    const saved = ansMap[idx];
-
-    renderTrack();
-    updateCounters();
-
-    document.getElementById("qTopic").textContent = q.topic;
-    document.getElementById("qProp").textContent = q.prop;
-    document.getElementById("qText").textContent = q.text;
-    document.getElementById("qExpr").textContent = q.expr;
-
-    const formulaBox = document.getElementById("formulaBox");
-    const hintBox = document.getElementById("hintBox");
-    const feedbackBox = document.getElementById("feedbackBox");
-
-    formulaBox.classList.remove("visible");
-    hintBox.classList.remove("visible");
-    formulaBox.innerHTML = `<strong>📘 Fórmula / Regra:</strong> ${q.formula}`;
-    hintBox.innerHTML = `<strong>💡 Dica:</strong> ${q.hint}`;
-
-    const grid = document.getElementById("optionsGrid");
-    grid.innerHTML = "";
-    const letters = ["A", "B", "C", "D"];
-
-    q.options.forEach((optText, optIdx) => {
-      const btn = document.createElement("button");
-      btn.className = "opt-btn";
-      btn.innerHTML = `<span class="opt-letter">${letters[optIdx]}</span><span>${optText}</span>`;
-
-      if (saved) {
-        if (optIdx === q.ans) btn.classList.add("correct");
-        else if (optIdx === saved.chosen && !saved.correct) btn.classList.add("wrong");
-      }
-
-      btn.addEventListener("click", () => handleAnswer(optIdx));
-      grid.appendChild(btn);
-    });
-
-    if (saved) {
-      feedbackBox.classList.add("visible");
-      if (saved.correct) {
-        feedbackBox.innerHTML = `✅ <strong>Correto!</strong> ${q.explain}`;
-        setBotExpression("happy", "CONCLUÍDA", "Você já dominou esta questão! Avance ou revise outra etapa.");
-      } else {
-        feedbackBox.innerHTML = `❌ <strong>Revisão:</strong> ${q.explain}`;
-        setBotExpression("thinking", "REVISÃO", "Você pode tentar responder novamente ou avançar para a próxima.");
-      }
-    } else {
-      feedbackBox.classList.remove("visible");
-      setBotExpression("idle", "ATENTO", "Analise a propriedade acima e selecione a alternativa correta.");
     }
 
-    document.getElementById("btnPrev").disabled = (idx === 0);
-    document.getElementById("btnNext").disabled = (idx === list.length - 1);
-  }
+    // Atualiza a exibição do saldo (respeitando o modo ocultar)
+    function atualizarTelaSaldo() {
+      if (saldoOculto) {
+        saldoDisplay.textContent = 'R$ ••••••';
+        iconOlho.setAttribute('data-lucide', 'eye-off');
+      } else {
+        saldoDisplay.textContent = formatarBRL(saldoAtual);
+        iconOlho.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
 
-  function handleAnswer(chosenIdx) {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    const q = list[idx];
-    const isCorrect = (chosenIdx === q.ans);
+    // Alternar visibilidade do saldo
+    btnToggleSaldo.addEventListener('click', () => {
+      saldoOculto = !saldoOculto;
+      atualizarTelaSaldo();
+    });
 
-    state.answers[state.diff][idx] = {
-      chosen: chosenIdx,
-      correct: isCorrect
+    // Atalhos rápidos para preencher o input de valor
+    function definirValorRapido(valor) {
+      valorInput.value = valor.toFixed(2);
+    }
+
+    // Sintetizador de som suave de moeda / notificação via Web Audio API
+    function tocarSomMoeda() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        const ctx = new AudioCtx();
+        const agora = ctx.currentTime;
+
+        // Primeira nota (B5)
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(987.77, agora);
+        gain1.gain.setValueAtTime(0.001, agora);
+        gain1.gain.exponentialRampToValueAtTime(0.14, agora + 0.02);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, agora + 0.25);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(agora);
+        osc1.stop(agora + 0.26);
+
+        // Segunda nota brilhante (E6 - efeito clássico de moeda/notificação)
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(1318.51, agora + 0.09);
+        gain2.gain.setValueAtTime(0.001, agora + 0.09);
+        gain2.gain.exponentialRampToValueAtTime(0.16, agora + 0.11);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, agora + 0.55);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(agora + 0.09);
+        osc2.stop(agora + 0.56);
+      } catch (e) {
+        // Silencia caso o navegador bloqueie áudio
+      }
+    }
+
+    // Exibe a notificação animada no topo da tela
+    function exibirNotificacao(titulo, mensagem) {
+      if (notifTimeout) {
+        clearTimeout(notifTimeout);
+      }
+
+      notifTitle.textContent = titulo;
+      notifBody.textContent = mensagem;
+
+      pushNotification.classList.remove('hidden', 'notif-exit');
+      // Reinicia animação CSS
+      void pushNotification.offsetWidth;
+      pushNotification.classList.add('notif-enter');
+
+      notifTimeout = setTimeout(() => {
+        fecharNotificacao();
+      }, 4500);
+    }
+
+    function fecharNotificacao() {
+      pushNotification.classList.remove('notif-enter');
+      pushNotification.classList.add('notif-exit');
+      setTimeout(() => {
+        pushNotification.classList.add('hidden');
+      }, 340);
+    }
+
+    // Mensagens divertidas ao clicar nos atalhos rápidos
+    const piadasAtalhos = {
+      pix: {
+        emoji: '⚡',
+        texto: 'Chave Pix cadastrada: "manda-o-pix-que-eu-aceito@zoeira.com"!'
+      },
+      pagar: {
+        emoji: '🧾',
+        texto: 'Nenhum boleto encontrado! Hoje é dia só de receber na brincadeira.'
+      },
+      transferir: {
+        emoji: '💸',
+        texto: 'Modo mão-de-vaca ativado: transferências de saída bloqueadas!'
+      },
+      caixinhas: {
+        emoji: '🐷',
+        texto: 'Caixinha "Ficar Milionário até Sexta" rendendo 1.000% da imaginação!'
+      }
     };
 
-    if (isCorrect) {
-      state.streak += 1;
-      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-      sfxOk();
-    } else {
-      state.streak = 0;
-      sfxErr();
+    function mostrarPiadaAtalho(tipo) {
+      const item = piadasAtalhos[tipo];
+      if (!item) return;
+
+      atalhoEmoji.textContent = item.emoji;
+      atalhoTexto.textContent = item.texto;
+      atalhoToast.classList.remove('hidden');
     }
 
-    saveState();
-
-    // Atualiza visual das opções
-    const buttons = document.querySelectorAll("#optionsGrid .opt-btn");
-    buttons.forEach((b, i) => {
-      b.classList.remove("correct", "wrong");
-      if (i === q.ans) b.classList.add("correct");
-      else if (i === chosenIdx && !isCorrect) b.classList.add("wrong");
-    });
-
-    const feedbackBox = document.getElementById("feedbackBox");
-    feedbackBox.classList.add("visible");
-
-    if (isCorrect) {
-      feedbackBox.innerHTML = `✅ <strong>Excelente!</strong> ${q.explain}`;
-      if (state.streak >= 3) {
-        setBotExpression("streak", `COMBO ${state.streak}x!`, `Incrível! ${state.streak} acertos seguidos! Continue avançando na trilha.`);
-      } else {
-        setBotExpression("happy", "ACERTOU!", "Propriedade aplicada com precisão! Clique em Próxima Questão.");
-      }
-    } else {
-      feedbackBox.innerHTML = `❌ <strong>Quase lá!</strong> ${q.explain}`;
-      setBotExpression("error", "OPS!", "Veja a resolução explicada abaixo e tente de novo se quiser!");
+    // Obtém hora atual formatada (HH:MM)
+    function obterHoraAtual() {
+      const agora = new Date();
+      return agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     }
 
-    renderTrack();
-    updateCounters();
-  }
+    // Adiciona item no extrato/histórico
+    function adicionarNoHistorico(remetente, valor) {
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'item-novo flex items-center justify-between p-3 bg-purple-50/70 border border-purple-200/80 rounded-2xl shadow-2xs';
 
-  /* =========================================================
-     PAINEL DE ANÁLISE DE DESEMPENHO
-     ========================================================= */
-  function openStatsModal() {
-    const list = getCurrentList();
-    const ansMap = state.answers[state.diff] || {};
-    const keys = Object.keys(ansMap);
-    const total = keys.length;
-    let ok = 0;
-
-    const topicBars = document.getElementById("topicBars");
-    const reviewList = document.getElementById("reviewList");
-    topicBars.innerHTML = "";
-    reviewList.innerHTML = "";
-
-    const errors = [];
-
-    list.forEach((q, i) => {
-      const rec = ansMap[i];
-      const pct = rec ? (rec.correct ? 100 : 0) : 0;
-      if (rec && rec.correct) ok++;
-      if (rec && !rec.correct) errors.push({ idx: i, q });
-
-      const row = document.createElement("div");
-      row.className = "bar-row";
-      row.innerHTML = `
-        <div class="bar-label">
-          <span>${q.topic}</span>
-          <span>${rec ? (rec.correct ? "✅ 100%" : "❌ 0%") : "⏳ Pendente"}</span>
+      itemDiv.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#7e22ce] to-[#a855f7] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(remetente)}</p>
+            <p class="text-[11px] text-purple-700 font-medium">Recebido (Simulação) • ${obterHoraAtual()}</p>
+          </div>
         </div>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${pct}%; background:${rec && !rec.correct ? '#ff5252' : 'var(--bot-color)'}"></div>
+        <div class="text-right shrink-0 ml-2">
+          <span class="text-xs font-extrabold text-emerald-600">+ ${formatarBRL(valor)}</span>
         </div>
       `;
-      topicBars.appendChild(row);
-    });
 
-    const acc = total > 0 ? Math.round((ok / total) * 100) : 0;
-    document.getElementById("kpiAcc").textContent = `${acc}%`;
-    document.getElementById("kpiTotal").textContent = `${total}/${list.length}`;
-    document.getElementById("kpiBest").textContent = `${state.bestStreak}x`;
-
-    if (errors.length === 0) {
-      reviewList.innerHTML = `<div style="font-size:0.82rem; opacity:0.85;">Nenhum erro registrado neste nível até agora!</div>`;
-    } else {
-      errors.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "review-item";
-        div.innerHTML = `
-          <span><strong>Q${item.idx + 1}:</strong> ${item.q.topic} (${item.q.prop})</span>
-          <button class="icon-btn">Revisar</button>
-        `;
-        div.querySelector("button").addEventListener("click", () => {
-          document.getElementById("statsModal").classList.remove("open");
-          state.index[state.diff] = item.idx;
-          saveState();
-          renderQuestion();
-        });
-        reviewList.appendChild(div);
-      });
+      listaHistorico.prepend(itemDiv);
+      totalMovimentacoes++;
+      contadorHistorico.textContent = `${totalMovimentacoes} registros`;
+      lucide.createIcons();
     }
 
-    document.getElementById("statsModal").classList.add("open");
-  }
-
-  /* =========================================================
-     EVENTOS DE INTERFACE
-     ========================================================= */
-  document.querySelectorAll(".diff-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      sfxClick();
-      document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      state.diff = btn.dataset.diff;
-      saveState();
-      renderQuestion();
-    });
-  });
-
-  document.getElementById("btnPrev").addEventListener("click", () => {
-    const idx = getCurrentIndex();
-    if (idx > 0) {
-      sfxClick();
-      state.index[state.diff] = idx - 1;
-      saveState();
-      renderQuestion();
+    // Evita injeção de HTML no nome digitado
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
     }
-  });
 
-  document.getElementById("btnNext").addEventListener("click", () => {
-    const list = getCurrentList();
-    const idx = getCurrentIndex();
-    if (idx < list.length - 1) {
-      sfxClick();
-      state.index[state.diff] = idx + 1;
-      saveState();
-      renderQuestion();
-    }
-  });
+    // Ação: Simular Recebimento
+    btnSimular.addEventListener('click', () => {
+      const valorDigitado = parseFloat(valorInput.value);
+      const remetente = remetenteInput.value.trim() || 'Prêmio Misterioso';
 
-  document.getElementById("btnFormula").addEventListener("click", () => {
-    sfxClick();
-    document.getElementById("formulaBox").classList.toggle("visible");
-    setBotExpression("thinking", "FÓRMULA ATIVA", "Observe a regra matemática aplicada nesta questão.");
-  });
+      if (isNaN(valorDigitado) || valorDigitado <= 0) {
+        valorInput.focus();
+        exibirNotificacao('Ops! Valor inválido', 'Digite um valor maior que R$ 0,00 para simular.');
+        return;
+      }
 
-  document.getElementById("btnHint").addEventListener("click", () => {
-    sfxClick();
-    document.getElementById("hintBox").classList.toggle("visible");
-    setBotExpression("thinking", "PISTA ATIVA", "Siga o passo a passo da dica para resolver com facilidade!");
-  });
+      // Soma ao saldo e atualiza tela
+      saldoAtual += valorDigitado;
+      atualizarTelaSaldo();
 
-  document.getElementById("btnSound").addEventListener("click", () => {
-    state.sound = !state.sound;
-    document.getElementById("btnSound").textContent = state.sound ? "🔊 Som" : "🔇 Mudo";
-    if (state.sound) sfxClick();
-    saveState();
-  });
+      // Toca efeito sonoro
+      tocarSomMoeda();
 
-  // Modal de Cores
-  document.getElementById("btnColors").addEventListener("click", () => {
-    sfxClick();
-    document.getElementById("colorModal").classList.add("open");
-  });
+      // Mostra notificação animada no topo
+      exibirNotificacao(
+        'Transferência fictícia recebida!',
+        `Você recebeu ${formatarBRL(valorDigitado)} de ${remetente}.`
+      );
 
-  document.getElementById("closeColorModal").addEventListener("click", () => {
-    document.getElementById("colorModal").classList.remove("open");
-  });
-
-  ["pickBot", "pickLine", "pickText"].forEach(id => {
-    document.getElementById(id).addEventListener("input", (e) => {
-      if (id === "pickBot") state.colors.bot = e.target.value;
-      if (id === "pickLine") state.colors.line = e.target.value;
-      if (id === "pickText") state.colors.text = e.target.value;
-      applyColors();
-      saveState();
+      // Adiciona ao extrato
+      adicionarNoHistorico(remetente, valorDigitado);
     });
-  });
 
-  document.querySelectorAll(".preset-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      sfxClick();
-      const [bot, line, text] = btn.dataset.preset.split("|");
-      state.colors = { bot, line, text };
-      applyColors();
-      saveState();
+    // Ação: Resetar Saldo
+    btnResetar.addEventListener('click', () => {
+      saldoAtual = SALDO_INICIAL;
+      atualizarTelaSaldo();
+
+      totalMovimentacoes = 1;
+      contadorHistorico.textContent = '1 registro';
+      listaHistorico.innerHTML = `
+        <div class="item-novo flex items-center justify-between p-3 bg-white border border-slate-100 rounded-2xl shadow-2xs">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-purple-100 text-[#7e22ce] flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">Saldo Inicial de Boas-Vindas</p>
+              <p class="text-[11px] text-slate-400">Simulação • Resetado agora</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-2">
+            <span class="text-xs font-extrabold text-emerald-600">+ R$ 150,00</span>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+
+      exibirNotificacao('Saldo resetado!', 'O saldo ilustrativo voltou para R$ 150,00.');
     });
-  });
-
-  // Modal de Desempenho
-  document.getElementById("btnStats").addEventListener("click", () => {
-    sfxClick();
-    openStatsModal();
-  });
-
-  document.getElementById("closeStatsModal").addEventListener("click", () => {
-    document.getElementById("statsModal").classList.remove("open");
-  });
-
-  document.getElementById("btnResetStats").addEventListener("click", () => {
-    state.answers[state.diff] = {};
-    state.index[state.diff] = 0;
-    state.streak = 0;
-    saveState();
-    openStatsModal();
-    renderQuestion();
-  });
-
-  // Inicialização
-  loadState();
-  applyColors();
-  document.getElementById("btnSound").textContent = state.sound ? "🔊 Som" : "🔇 Mudo";
-  document.querySelectorAll(".diff-btn").forEach(b => {
-    b.classList.toggle("selected", b.dataset.diff === state.diff);
-  });
-  renderQuestion();
-  requestAnimationFrame(renderBot);
-})();
-</script>
+  </script>
 </body>
 </html>
