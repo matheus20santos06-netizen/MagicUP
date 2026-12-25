@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Paintball AR P2P</title>
+  <!-- PeerJS para conexão direta P2P entre dois celulares -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    /* Reset e base tática leve (sem sombras pesadas para melhor FPS em celulares simples) */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090d14;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Camada da câmera ao vivo */
+    #cameraFeed {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: radial-gradient(circle at center, #162032 0%, #090d14 75%);
+      z-index: 1;
+    }
+
+    /* Overlay sutil para contraste tático */
+    #tacticalGrid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Canvas de respingos de tinta (DPR = 1 via JS) */
+    #splatCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Flash rápido quando o jogador é atingido */
+    #hitFlash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+    }
+
+    /* Telas (Lobby e Fim de Jogo) */
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(9, 13, 20, 0.94);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-align: center;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-align: center;
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    /* Seletor de cores da tinta */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .color-btn {
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 10px 4px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .color-btn.selected {
+      border-color: #ffffff;
+      background: #1e293b;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    /* Inputs e botões */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      color: #090d14;
+      background: #38bdf8;
+      margin-bottom: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #475569;
+    }
+
+    .btn-green {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .btn-inline {
+      width: auto;
+      margin-bottom: 0;
+      padding: 12px 18px;
+      white-space: nowrap;
+    }
+
+    .status-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      text-align: center;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .room-code-display {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #38bdf8;
+      text-align: center;
+      padding: 8px;
+      margin: 6px 0 10px;
+      background: #0f172a;
+      border: 1px dashed #38bdf8;
+      border-radius: 12px;
+    }
+
+    .tip {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    /* HUD de Combate */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hud-panel {
+      background: rgba(9, 13, 20, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 118px;
+    }
+
+    .hud-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .hearts {
+      font-size: 1rem;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .score-pill {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .hud-center-badge {
+      background: rgba(9, 13, 20, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    /* Mira central */
+    #reticleWrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #reticleRing {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+
+    #reticleRing.locked {
+      border-width: 4px;
+      border-color: #22c55e;
+      transform: scale(0.86);
+    }
+
+    #reticleRing::before,
+    #reticleRing::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    #reticleRing::before {
+      width: 2px;
+      height: 18px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    #reticleRing::after {
+      width: 18px;
+      height: 2px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    #lockText {
+      position: absolute;
+      bottom: -22px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(9, 13, 20, 0.85);
+      color: #22c55e;
+      border: 1px solid #22c55e;
+      opacity: 0;
+    }
+
+    #lockText.visible {
+      opacity: 1;
+    }
+
+    /* Mensagem rápida de feedback */
+    #toastBanner {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(9, 13, 20, 0.88);
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toastBanner.show {
+      opacity: 1;
+    }
+
+    /* Controles inferiores (ergonomia para polegar) */
+    .hud-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .quick-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.88);
+      color: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-btn.hit-btn {
+      background: rgba(239, 68, 68, 0.9);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .fire-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ammo-box {
+      min-width: 96px;
+      background: rgba(9, 13, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .ammo-num {
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #f8fafc;
+    }
+
+    .ammo-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    #shootBtn {
+      flex: 1;
+      height: 74px;
+      border-radius: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      background: #00d2ff;
+      color: #090d14;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    #shootBtn:active {
+      transform: scale(0.96);
+    }
+
+    .camera-off-note {
+      position: fixed;
+      bottom: 165px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Overlay de confirmação de tiro em modo manual */
+    #confirmHitModal {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(9, 13, 20, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Vídeo da câmera traseira -->
+  <video id="cameraFeed" autoplay playsinline muted></video>
+  <div id="tacticalGrid"></div>
+  <!-- Canvas de respingos de tinta -->
+  <canvas id="splatCanvas"></canvas>
+  <div id="hitFlash"></div>
+  <div id="cameraOffNote" class="camera-off-note hidden">Câmera indisponível — Modo Tático Ativo</div>
+
+  <!-- HUD de Jogo -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-panel">
+        <div class="hud-name">
+          <span id="mySwatch" class="hud-swatch"></span>
+          <span>Você</span>
+        </div>
+        <div id="myHearts" class="hearts">❤️❤️❤️</div>
+        <div id="myScore" class="score-pill">Acertos: 0</div>
+      </div>
+
+      <button id="exitLobbyBtn" class="hud-center-badge" type="button">
+        <span id="hudRoomLabel">SOLO</span> • Sair
+      </button>
+
+      <div class="hud-panel" style="text-align: right;">
+        <div class="hud-name" style="justify-content: flex-end;">
+          <span id="oppNameLabel">Oponente</span>
+          <span id="oppSwatch" class="hud-swatch"></span>
+        </div>
+        <div id="oppHearts" class="hearts">❤️❤️❤️</div>
+        <div id="oppScore" class="score-pill">Acertos: 0</div>
+      </div>
+    </div>
+
+    <div id="toastBanner">PRONTO!</div>
+
+    <!-- Mira central com indicador de trava de cor -->
+    <div id="reticleWrap">
+      <div id="reticleRing"></div>
+      <div id="lockText">ALVO NA MIRA</div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="quick-actions">
+        <button id="reloadBtn" class="mini-btn" type="button">🔄 Recarregar</button>
+        <button id="manualModeBtn" class="mini-btn" type="button">🎯 Alvo: Cor</button>
+        <button id="selfHitBtn" class="mini-btn hit-btn" type="button">💥 Fui Atingido!</button>
+      </div>
+      <div class="fire-row">
+        <div class="ammo-box">
+          <div id="ammoValue" class="ammo-num">12</div>
+          <div class="ammo-label">Bolinhas</div>
+        </div>
+        <button id="shootBtn" type="button">ATIRAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal opcional de confirmação manual quando o outro jogador diz que te acertou -->
+  <div id="confirmHitModal" class="hidden">
+    <div class="card" style="max-width: 320px; text-align: center;">
+      <div class="title" style="font-size: 1.25rem;">⚠️ Tiro Reportado!</div>
+      <p class="subtitle" style="margin-bottom: 14px;">O oponente disparou na sua direção. Você foi atingido?</p>
+      <button id="confirmYesBtn" class="btn btn-danger" type="button">SIM, FUI ATINGIDO</button>
+      <button id="confirmNoBtn" class="btn btn-secondary" type="button">NÃO, DESVIEI</button>
+    </div>
+  </div>
+
+  <!-- Tela de Lobby -->
+  <div id="lobbyScreen" class="screen-overlay">
+    <div class="card">
+      <div class="title">🎯 Paintball AR P2P</div>
+      <div class="subtitle">Tiro tático com câmera entre dois celulares</div>
+
+      <span class="section-label">Escolha sua cor de tinta / camisa</span>
+      <div class="color-grid" id="colorPicker">
+        <button class="color-btn selected" data-color="blue" type="button">
+          <span class="color-dot" style="background: #00d2ff;"></span>
+          <span>Azul</span>
+        </button>
+        <button class="color-btn" data-color="red" type="button">
+          <span class="color-dot" style="background: #ff2a5f;"></span>
+          <span>Vermelho</span>
+        </button>
+        <button class="color-btn" data-color="green" type="button">
+          <span class="color-dot" style="background: #00ff66;"></span>
+          <span>Verde</span>
+        </button>
+        <button class="color-btn" data-color="yellow" type="button">
+          <span class="color-dot" style="background: #ffe600;"></span>
+          <span>Amarelo</span>
+        </button>
+      </div>
+
+      <div id="hostRoomBox" class="hidden">
+        <span class="section-label" style="text-align: center;">Código da sua sala</span>
+        <div id="roomCodeDisplay" class="room-code-display">----</div>
+      </div>
+
+      <button id="createRoomBtn" class="btn" type="button">Criar Sala (Gerar Código)</button>
+
+      <div class="input-row">
+        <input id="joinCodeInput" type="text" maxlength="4" placeholder="CÓD." autocomplete="off" />
+        <button id="joinRoomBtn" class="btn btn-green btn-inline" type="button">Entrar</button>
+      </div>
+
+      <button id="soloBtn" class="btn btn-secondary" type="button">Testar Câmera / Modo Solo</button>
+
+      <div id="lobbyStatus" class="status-box">Escolha uma cor e crie ou entre em uma sala.</div>
+      <div class="tip">
+        Dica: em locais escuros, use o botão <strong>"Fui Atingido!"</strong> ou alterne o modo <strong>"Alvo: Cor / Manual"</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Fim de Jogo -->
+  <div id="gameOverScreen" class="screen-overlay hidden">
+    <div class="card" style="text-align: center;">
+      <div id="endTitle" class="title" style="font-size: 1.8rem;">FIM DE JOGO</div>
+      <div id="endSubtitle" class="subtitle" style="font-size: 1rem; margin-top: 8px;">Resultado da partida</div>
+      <div id="endStats" class="status-box" style="margin-bottom: 16px;">Acertos: 0 x 0</div>
+      <button id="playAgainBtn" class="btn btn-green" type="button">Jogar Novamente</button>
+      <button id="backToLobbyBtn" class="btn btn-secondary" type="button">Voltar ao Lobby</button>
+    </div>
+  </div>
+
+  <!-- Canvas offscreen de baixa resolução para detecção de cor sem travar o celular -->
+  <canvas id="detectCanvas" width="48" height="36" style="display:none;"></canvas>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ============================================================
+      // 1. CONFIGURAÇÃO E PALETA DE CORES NEON
+      // ============================================================
+      const COLORS = {
+        blue:   { name: "Azul Neon",     hex: "#00d2ff", rgb: [0, 210, 255] },
+        red:    { name: "Vermelho Neon", hex: "#ff2a5f", rgb: [255, 42, 95] },
+        green:  { name: "Verde Neon",    hex: "#00ff66", rgb: [0, 255, 102] },
+        yellow: { name: "Amarelo Neon",  hex: "#ffe600", rgb: [255, 230, 0] }
+      };
+
+      const MAX_HP = 3;
+      const MAX_AMMO = 12;
+      const ROOM_PREFIX = "pbar-v1-";
+
+      // ============================================================
+      // 2. ESTADO DO JOGO
+      // ============================================================
+      const state = {
+        mode: "lobby", // "lobby" | "solo" | "p2p"
+        myColor: "blue",
+        oppColor: "red",
+        myHp: MAX_HP,
+        oppHp: MAX_HP,
+        myScore: 0,
+        oppScore: 0,
+        ammo: MAX_AMMO,
+        reloading: false,
+        gameOver: false,
+        hitMode: "color", // "color" (auto por cor) | "manual" (confirmação)
+        targetLocked: false,
+        cameraReady: false,
+        roomCode: "",
+        peer: null,
+        conn: null,
+        audioCtx: null,
+        detectTimer: null,
+        toastTimer: null
+      };
+
+      // ============================================================
+      // 3. REFERÊNCIAS DO DOM
+      // ============================================================
+      const video = document.getElementById("cameraFeed");
+      const splatCanvas = document.getElementById("splatCanvas");
+      const splatCtx = splatCanvas.getContext("2d");
+      const detectCanvas = document.getElementById("detectCanvas");
+      const detectCtx = detectCanvas.getContext("2d", { willReadFrequently: true });
+      const hitFlash = document.getElementById("hitFlash");
+      const cameraOffNote = document.getElementById("cameraOffNote");
+
+      const lobbyScreen = document.getElementById("lobbyScreen");
+      const gameOverScreen = document.getElementById("gameOverScreen");
+      const hud = document.getElementById("hud");
+      const confirmHitModal = document.getElementById("confirmHitModal");
+
+      const colorPicker = document.getElementById("colorPicker");
+      const createRoomBtn = document.getElementById("createRoomBtn");
+      const joinRoomBtn = document.getElementById("joinRoomBtn");
+      const joinCodeInput = document.getElementById("joinCodeInput");
+      const soloBtn = document.getElementById("soloBtn");
+      const hostRoomBox = document.getElementById("hostRoomBox");
+      const roomCodeDisplay = document.getElementById("roomCodeDisplay");
+      const lobbyStatus = document.getElementById("lobbyStatus");
+
+      const mySwatch = document.getElementById("mySwatch");
+      const oppSwatch = document.getElementById("oppSwatch");
+      const myHearts = document.getElementById("myHearts");
+      const oppHearts = document.getElementById("oppHearts");
+      const myScore = document.getElementById("myScore");
+      const oppScore = document.getElementById("oppScore");
+      const oppNameLabel = document.getElementById("oppNameLabel");
+      const hudRoomLabel = document.getElementById("hudRoomLabel");
+      const ammoValue = document.getElementById("ammoValue");
+      const reticleRing = document.getElementById("reticleRing");
+      const lockText = document.getElementById("lockText");
+      const toastBanner = document.getElementById("toastBanner");
+
+      const shootBtn = document.getElementById("shootBtn");
+      const reloadBtn = document.getElementById("reloadBtn");
+      const manualModeBtn = document.getElementById("manualModeBtn");
+      const selfHitBtn = document.getElementById("selfHitBtn");
+      const exitLobbyBtn = document.getElementById("exitLobbyBtn");
+
+      const confirmYesBtn = document.getElementById("confirmYesBtn");
+      const confirmNoBtn = document.getElementById("confirmNoBtn");
+
+      const endTitle = document.getElementById("endTitle");
+      const endSubtitle = document.getElementById("endSubtitle");
+      const endStats = document.getElementById("endStats");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const backToLobbyBtn = document.getElementById("backToLobbyBtn");
+
+      // ============================================================
+      // 4. SINTETIZADOR DE ÁUDIO LEVE (Web Audio API - sem arquivos externos)
+      // ============================================================
+      function ensureAudio() {
+        try {
+          if (!state.audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) state.audioCtx = new Ctx();
+          }
+          if (state.audioCtx && state.audioCtx.state === "suspended") {
+            state.audioCtx.resume();
+          }
+        } catch (err) {
+          // Ignora erro de áudio se o navegador bloquear
+        }
+      }
+
+      function playSound(type) {
+        ensureAudio();
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === "shoot") {
+          // Pop de marcador de paintball
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.09);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else if (type === "splat") {
+          // Estouro úmido rápido
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === "reload") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.setValueAtTime(480, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === "hit") {
+          // Alarme agudo quando é atingido
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.linearRampToValueAtTime(200, now + 0.25);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else if (type === "confirm") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(560, now);
+          osc.frequency.setValueAtTime(840, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        }
+      }
+
+      // ============================================================
+      // 5. REDIMENSIONAMENTO LEVE DO CANVAS (DPR = 1 para performance)
+      // ============================================================
+      function resizeCanvas() {
+        splatCanvas.width = Math.max(1, window.innerWidth);
+        splatCanvas.height = Math.max(1, window.innerHeight);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // Desenha respingo de tinta no canvas
+      function drawPaintSplat(x, y, hexColor, scale) {
+        splatCtx.save();
+        splatCtx.fillStyle = hexColor;
+        const r = 18 * scale;
+
+        splatCtx.beginPath();
+        splatCtx.arc(x, y, r, 0, Math.PI * 2);
+        splatCtx.fill();
+
+        const drops = scale > 1.8 ? 14 : 8;
+        for (let i = 0; i < drops; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = r * (0.7 + Math.random() * 1.15);
+          const dr = r * (0.16 + Math.random() * 0.34);
+          splatCtx.beginPath();
+          splatCtx.arc(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist, dr, 0, Math.PI * 2);
+          splatCtx.fill();
+        }
+        splatCtx.restore();
+      }
+
+      function clearSplats() {
+        splatCtx.clearRect(0, 0, splatCanvas.width, splatCanvas.height);
+      }
+
+      function flashVictimScreen(hexColor) {
+        hitFlash.style.background = hexColor;
+        hitFlash.style.opacity = "0.52";
+        setTimeout(() => {
+          hitFlash.style.opacity = "0";
+        }, 200);
+      }
+
+      // ============================================================
+      // 6. CÂMERA TRASEIRA (com fallback gracioso)
+      // ============================================================
+      async function startCamera() {
+        if (state.cameraReady) return;
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("API de câmera indisponível");
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 640 },
+              height: { ideal: 480 }
+            },
+            audio: false
+          });
+          video.srcObject = stream;
+          await video.play();
+          state.cameraReady = true;
+          cameraOffNote.classList.add("hidden");
+        } catch (err) {
+          state.cameraReady = false;
+          cameraOffNote.classList.remove("hidden");
+        }
+      }
+
+      // ============================================================
+      // 7. DETECÇÃO LEVE DE COR DO ALVO NO CENTRO DA MIRA
+      // ============================================================
+      function colorDistanceSq(r1, g1, b1, r2, g2, b2) {
+        const dr = r1 - r2;
+        const dg = g1 - g2;
+        const db = b1 - b2;
+        return dr * dr + dg * dg + db * db;
+      }
+
+      function checkTargetColorInCenter() {
+        if (!state.cameraReady || video.readyState < 2) {
+          return false;
+        }
+        try {
+          const w = detectCanvas.width;
+          const h = detectCanvas.height;
+          detectCtx.drawImage(video, 0, 0, w, h);
+
+          // Analisa apenas uma área central de 12x12 pixels (muito leve para CPU)
+          const box = 12;
+          const sx = Math.floor((w - box) / 2);
+          const sy = Math.floor((h - box) / 2);
+          const data = detectCtx.getImageData(sx, sy, box, box).data;
+          const target = COLORS[state.oppColor].rgb;
+
+          let matches = 0;
+          const total = box * box;
+          // Tolerância balanceada para iluminação real de ambiente
+          const thresholdSq = 115 * 115;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const distSq = colorDistanceSq(
+              data[i], data[i + 1], data[i + 2],
+              target[0], target[1], target[2]
+            );
+            if (distSq <= thresholdSq) matches++;
+          }
+
+          return matches / total >= 0.22;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function startTargetScanner() {
+        stopTargetScanner();
+        // Checa ~6x por segundo para economizar bateria e manter fluidez
+        state.detectTimer = setInterval(() => {
+          if (state.mode === "lobby" || state.gameOver) return;
+          if (state.hitMode !== "color") {
+            setLockIndicator(false);
+            return;
+          }
+          const locked = checkTargetColorInCenter();
+          setLockIndicator(locked);
+        }, 160);
+      }
+
+      function stopTargetScanner() {
+        if (state.detectTimer) {
+          clearInterval(state.detectTimer);
+          state.detectTimer = null;
+        }
+      }
+
+      function setLockIndicator(locked) {
+        state.targetLocked = locked;
+        if (locked) {
+          reticleRing.classList.add("locked");
+          lockText.classList.add("visible");
+        } else {
+          reticleRing.classList.remove("locked");
+          lockText.classList.remove("visible");
+        }
+      }
+
+      // ============================================================
+      // 8. UI / HUD HELPERS
+      // ============================================================
+      function renderHearts(hp) {
+        const safe = Math.max(0, Math.min(MAX_HP, hp));
+        return "❤️".repeat(safe) + "🖤".repeat(MAX_HP - safe);
+      }
+
+      function showToast(msg, duration = 1300) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toastBanner.classList.remove("show");
+        }, duration);
+      }
+
+      function updateHud() {
+        const myHex = COLORS[state.myColor].hex;
+        const oppHex = COLORS[state.oppColor].hex;
+
+        mySwatch.style.background = myHex;
+        oppSwatch.style.background = oppHex;
+        shootBtn.style.background = myHex;
+
+        myHearts.textContent = renderHearts(state.myHp);
+        oppHearts.textContent = renderHearts(state.oppHp);
+        myScore.textContent = "Acertos: " + state.myScore;
+        oppScore.textContent = "Acertos: " + state.oppScore;
+        ammoValue.textContent = state.reloading ? "..." : String(state.ammo);
+
+        oppNameLabel.textContent = state.mode === "solo" ? "Alvo (" + COLORS[state.oppColor].name.split(" ")[0] + ")" : "Oponente";
+        hudRoomLabel.textContent = state.mode === "solo" ? "SOLO" : "SALA " + state.roomCode;
+        manualModeBtn.textContent = state.hitMode === "color" ? "🎯 Alvo: Cor" : "🎯 Alvo: Manual";
+      }
+
+      function resetMatchState() {
+        state.myHp = MAX_HP;
+        state.oppHp = MAX_HP;
+        state.myScore = 0;
+        state.oppScore = 0;
+        state.ammo = MAX_AMMO;
+        state.reloading = false;
+        state.gameOver = false;
+        clearSplats();
+        confirmHitModal.classList.add("hidden");
+        gameOverScreen.classList.add("hidden");
+        updateHud();
+      }
+
+      function enterMatch(mode) {
+        state.mode = mode;
+        resetMatchState();
+        lobbyScreen.classList.add("hidden");
+        hud.classList.remove("hidden");
+        startCamera();
+        startTargetScanner();
+        showToast(mode === "solo" ? "MODO SOLO — Teste sua mira!" : "PARTIDA INICIADA!");
+      }
+
+      function finishGame(victory, reason) {
+        if (state.gameOver) return;
+        state.gameOver = true;
+        stopTargetScanner();
+        confirmHitModal.classList.add("hidden");
+
+        endTitle.textContent = victory ? "🏆 VITÓRIA!" : "💥 ELIMINADO!";
+        endTitle.style.color = victory ? "#22c55e" : "#ef4444";
+        endSubtitle.textContent = reason;
+        endStats.textContent = "Seus acertos: " + state.myScore + "  •  Oponente: " + state.oppScore;
+        gameOverScreen.classList.remove("hidden");
+      }
+
+      // ============================================================
+      // 9. AÇÕES DE TIRO, RECARGA E DANO
+      // ============================================================
+      function handleShoot() {
+        if (state.gameOver || state.mode === "lobby") return;
+        if (state.reloading) {
+          showToast("Recarregando...", 800);
+          return;
+        }
+        if (state.ammo <= 0) {
+          showToast("Sem bolinhas! Recarregue!", 1000);
+          playSound("reload");
+          return;
+        }
+
+        state.ammo -= 1;
+        updateHud();
+        playSound("shoot");
+
+        // Respingo visual da própria tinta no centro com leve variação
+        const cx = splatCanvas.width / 2 + (Math.random() - 0.5) * 24;
+        const cy = splatCanvas.height / 2 + (Math.random() - 0.5) * 24;
+        drawPaintSplat(cx, cy, COLORS[state.myColor].hex, 0.9);
+        setTimeout(() => playSound("splat"), 70);
+
+        if (navigator.vibrate) navigator.vibrate(25);
+
+        // Verifica acerto
+        const hitByColor = state.hitMode === "color" && (state.targetLocked || checkTargetColorInCenter());
+
+        if (state.mode === "solo") {
+          if (hitByColor) {
+            state.myScore += 1;
+            state.oppHp = Math.max(0, state.oppHp - 1);
+            playSound("confirm");
+            showToast("ACERTO NA COR ALVO!");
+            if (state.oppHp <= 0) {
+              setTimeout(() => finishGame(true, "Você eliminou o alvo de teste!"), 400);
+            }
+          }
+          updateHud();
+          return;
+        }
+
+        // Em modo P2P
+        if (hitByColor) {
+          sendP2P({ type: "hit", color: state.myColor });
+          showToast("DISPARO CERTEIRO! Aguardando...");
+        } else if (state.hitMode === "manual") {
+          sendP2P({ type: "shot_claim", color: state.myColor });
+          showToast("Tiro enviado para confirmação!");
+        }
+      }
+
+      function handleReload() {
+        if (state.reloading || state.ammo === MAX_AMMO) return;
+        state.reloading = true;
+        updateHud();
+        playSound("reload");
+        showToast("Recarregando...", 900);
+        setTimeout(() => {
+          state.ammo = MAX_AMMO;
+          state.reloading = false;
+          updateHud();
+          showToast("Carregado!", 800);
+        }, 900);
+      }
+
+      function applyDamageToMe(attackerColor) {
+        if (state.gameOver) return;
+        const hex = COLORS[attackerColor] ? COLORS[attackerColor].hex : COLORS[state.oppColor].hex;
+
+        state.myHp = Math.max(0, state.myHp - 1);
+        state.oppScore += 1;
+        updateHud();
+
+        // Efeito dramático de respingo + vibração
+        playSound("hit");
+        flashVictimScreen(hex);
+        drawPaintSplat(
+          splatCanvas.width * (0.25 + Math.random() * 0.5),
+          splatCanvas.height * (0.25 + Math.random() * 0.5),
+          hex,
+          2.6
+        );
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        showToast("VOCÊ FOI ATINGIDO!", 1400);
+
+        // Informa o oponente do novo HP
+        if (state.mode === "p2p") {
+          sendP2P({ type: "hp_update", hp: state.myHp });
+        }
+
+        if (state.myHp <= 0) {
+          if (state.mode === "p2p") {
+            sendP2P({ type: "eliminated" });
+          }
+          finishGame(false, "Suas vidas acabaram!");
+        }
+      }
+
+      // ============================================================
+      // 10. CONEXÃO P2P VIA PEERJS
+      // ============================================================
+      function generateRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 4; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function destroyPeer() {
+        try {
+          if (state.conn) state.conn.close();
+          if (state.peer) state.peer.destroy();
+        } catch (err) {
+          // Ignora
+        }
+        state.conn = null;
+        state.peer = null;
+      }
+
+      function sendP2P(payload) {
+        if (state.conn && state.conn.open) {
+          try {
+            state.conn.send(payload);
+          } catch (err) {
+            // Ignora falha momentânea
+          }
+        }
+      }
+
+      function wireConnection(conn) {
+        state.conn = conn;
+
+        conn.on("open", () => {
+          lobbyStatus.textContent = "Conectado! Iniciando partida...";
+          sendP2P({ type: "hello", color: state.myColor });
+          enterMatch("p2p");
+        });
+
+        conn.on("data", (msg) => {
+          if (!msg || !msg.type) return;
+
+          if (msg.type === "hello") {
+            if (COLORS[msg.color]) {
+              state.oppColor = msg.color;
+              updateHud();
+            }
+          } else if (msg.type === "hit") {
+            applyDamageToMe(msg.color || state.oppColor);
+          } else if (msg.type === "shot_claim") {
+            if (!state.gameOver) {
+              confirmHitModal.classList.remove("hidden");
+              if (navigator.vibrate) navigator.vibrate(80);
+            }
+          } else if (msg.type === "hp_update") {
+            state.oppHp = Math.max(0, Math.min(MAX_HP, Number(msg.hp)));
+            state.myScore += 1;
+            playSound("confirm");
+            showToast("ACERTO CONFIRMADO!");
+            updateHud();
+          } else if (msg.type === "eliminated") {
+            state.oppHp = 0;
+            updateHud();
+            finishGame(true, "Você eliminou o oponente!");
+          } else if (msg.type === "rematch") {
+            resetMatchState();
+            startTargetScanner();
+            showToast("NOVA RODADA!");
+          }
+        });
+
+        conn.on("close", () => {
+          if (state.mode === "p2p" && !state.gameOver) {
+            showToast("Oponente desconectou.", 2500);
+          }
+        });
+      }
+
+      function createRoom() {
+        if (typeof Peer === "undefined") {
+          lobbyStatus.textContent = "PeerJS não carregou. Verifique a internet.";
+          return;
+        }
+        destroyPeer();
+        state.roomCode = generateRoomCode();
+        roomCodeDisplay.textContent = state.roomCode;
+        hostRoomBox.classList.remove("hidden");
+        lobbyStatus.textContent = "Criando sala " + state.roomCode + "...";
+
+        const peer = new Peer(ROOM_PREFIX + state.roomCode);
+        state.peer = peer;
+
+        peer.on("open", () => {
+          lobbyStatus.textContent = "Sala aberta! Passe o código " + state.roomCode + " para seu amigo.";
+        });
+
+        peer.on("connection", (conn) => {
+          wireConnection(conn);
+        });
+
+        peer.on("error", (err) => {
+          lobbyStatus.textContent = "Erro na sala (" + (err.type || "rede") + "). Tente novamente.";
+        });
+      }
+
+      function joinRoom() {
+        const code = joinCodeInput.value.trim().toUpperCase();
+        if (code.length < 4) {
+          lobbyStatus.textContent = "Digite o código de 4 caracteres da sala.";
+          return;
+        }
+        if (typeof Peer === "undefined") {
+          lobbyStatus.textContent = "PeerJS não carregou. Verifique a internet.";
+          return;
+        }
+        destroyPeer();
+        state.roomCode = code;
+        lobbyStatus.textContent = "Conectando na sala " + code + "...";
+
+        const peer = new Peer();
+        state.peer = peer;
+
+        peer.on("open", () => {
+          const conn = peer.connect(ROOM_PREFIX + code, { reliable: true });
+          wireConnection(conn);
+        });
+
+        peer.on("error", (err) => {
+          lobbyStatus.textContent = "Não foi possível entrar (" + (err.type || "código inválido") + ").";
+        });
+      }
+
+      // ============================================================
+      // 11. EVENTOS DE INTERFACE E TOQUE
+      // ============================================================
+      colorPicker.addEventListener("click", (e) => {
+        const btn = e.target.closest(".color-btn");
+        if (!btn) return;
+        const chosen = btn.dataset.color;
+        if (!COLORS[chosen]) return;
+
+        state.myColor = chosen;
+        document.querySelectorAll(".color-btn").forEach((el) => el.classList.remove("selected"));
+        btn.classList.add("selected");
+
+        // No modo solo, o alvo usa uma cor diferente da sua
+        if (state.oppColor === state.myColor) {
+          state.oppColor = state.myColor === "red" ? "blue" : "red";
+        }
+      });
+
+      createRoomBtn.addEventListener("click", createRoom);
+      joinRoomBtn.addEventListener("click", joinRoom);
+      soloBtn.addEventListener("click", () => {
+        state.oppColor = state.myColor === "red" ? "blue" : "red";
+        enterMatch("solo");
+      });
+
+      shootBtn.addEventListener("click", handleShoot);
+      reloadBtn.addEventListener("click", handleReload);
+
+      manualModeBtn.addEventListener("click", () => {
+        state.hitMode = state.hitMode === "color" ? "manual" : "color";
+        updateHud();
+        showToast(state.hitMode === "color" ? "Detecção por COR ativada" : "Modo MANUAL ativado");
+      });
+
+      selfHitBtn.addEventListener("click", () => {
+        applyDamageToMe(state.oppColor);
+      });
+
+      // Toque na área da câmera também dispara (exceto botões)
+      document.body.addEventListener("click", (e) => {
+        if (state.mode === "lobby" || state.gameOver) return;
+        if (e.target.closest("button") || e.target.closest("#confirmHitModal") || e.target.closest(".card")) return;
+        handleShoot();
+      });
+
+      confirmYesBtn.addEventListener("click", () => {
+        confirmHitModal.classList.add("hidden");
+        applyDamageToMe(state.oppColor);
+      });
+
+      confirmNoBtn.addEventListener("click", () => {
+        confirmHitModal.classList.add("hidden");
+        showToast("Desviou!");
+      });
+
+      playAgainBtn.addEventListener("click", () => {
+        resetMatchState();
+        startTargetScanner();
+        if (state.mode === "p2p") {
+          sendP2P({ type: "rematch" });
+        }
+      });
+
+      function goBackToLobby() {
+        stopTargetScanner();
+        destroyPeer();
+        state.mode = "lobby";
+        state.gameOver = false;
+        hud.classList.add("hidden");
+        gameOverScreen.classList.add("hidden");
+        confirmHitModal.classList.add("hidden");
+        hostRoomBox.classList.add("hidden");
+        lobbyScreen.classList.remove("hidden");
+        clearSplats();
+      }
+
+      exitLobbyBtn.addEventListener("click", goBackToLobby);
+      backToLobbyBtn.addEventListener("click", goBackToLobby);
+    })();
+  </script>
+</body>
+</html>
